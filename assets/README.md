@@ -1,0 +1,1 @@
+PWA-App-Symbole.
