@@ -43,7 +43,45 @@
     @media(max-width:850px){.statistics-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:600px){#grid .type-cards{grid-template-columns:minmax(0,1fr);padding:9px;gap:9px}#grid .type-group summary{padding:13px 12px}#grid .type-group summary h3 span{font-size:11px}}
   </style>
-</head>
+<style id="visual-polish">
+  :root{--bg:#0e1218;--panel:#181e29;--panel2:#202837;--line:#303b4b;--muted:#a8b4c4;--accent:#b0e961;--blue:#8ebeff}
+  body{background:radial-gradient(ellipse at 86% -10%,#2a3a3b 0,transparent 36%),radial-gradient(ellipse at 10% 12%,#1b2430 0,transparent 35%),var(--bg);line-height:1.5}
+  .shell{width:min(1240px,calc(100% - 40px));column-gap:24px;padding-top:30px;padding-bottom:64px}
+  .top{margin-bottom:26px}
+  .logo{box-shadow:0 10px 28px #a6e45b33}
+  .brand h1,.panel-heading h2{letter-spacing:-.035em}
+  .tabs{background:rgba(19,23,32,.9);border-color:#2c3747;box-shadow:0 14px 35px #0003;backdrop-filter:blur(12px)}
+  .tab-button{transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease}
+  .tab-button:hover:not([aria-selected="true"]){background:#ffffff08;border-color:#303b4b}
+  .tab-button[aria-selected="true"]{box-shadow:inset 3px 0 var(--accent)}
+  .panel-heading{margin-top:4px;margin-bottom:18px}
+  .panel-heading h2{font-size:23px}
+  .panel-heading p{line-height:1.55}
+  .stat,.dashboard-alert,.record-card,.settings-card,.type-group{box-shadow:0 12px 32px #0002}
+  .stat{background:linear-gradient(145deg,#1d2430,#171c26);border-color:#303b4b}
+  .stat-label{font-size:12px;letter-spacing:.015em}
+  .stat-value{letter-spacing:-.045em}
+  .type-group{background:linear-gradient(155deg,#171e29,#12161e)}
+  .type-group summary{transition:background .16s ease}
+  .type-group summary:hover{background:#ffffff05}
+  .card,.record-card,.dashboard-alert,.settings-card{transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+  .card:hover,.record-card:hover,.settings-card:hover{transform:translateY(-2px);border-color:#435167;box-shadow:0 16px 34px #0004}
+  .card{background:linear-gradient(145deg,#1c2430,#171c26)}
+  .dashboard-alert{background:linear-gradient(145deg,#1b222e,#171c26)}
+  .dashboard-alert-item{min-height:34px;line-height:1.4}
+  .button,.small-btn{transition:transform .15s ease,border-color .15s ease,background-color .15s ease,box-shadow .15s ease}
+  .button:hover,.small-btn:hover:not(:disabled){box-shadow:0 5px 16px #0003}
+  .button.primary:hover{filter:brightness(1.06)}
+  button:active,.small-btn:active{transform:translateY(1px)}
+  button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .field label{letter-spacing:.01em}
+  .field input,.field select,.search input,.toolbar select{border-color:#354153}
+  .field input:hover,.field select:hover,.search input:hover,.toolbar select:hover{border-color:#46556b}
+  .empty,.tab-empty{background:#151a23;border-color:#394557}
+  @media(max-width:850px){.shell{width:min(100% - 28px,720px);padding-top:22px}.tabs{box-shadow:0 8px 20px #0002}}
+  @media(max-width:600px){.shell{width:calc(100% - 24px);padding-top:18px}.top{margin-bottom:20px}.dashboard-alerts{grid-template-columns:1fr}.stat,.dashboard-alert,.record-card,.settings-card{box-shadow:0 8px 20px #0002}.card:hover,.record-card:hover,.settings-card:hover{transform:none}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style></head>
 <body>
   <main class="shell">
     <header class="top">
@@ -261,35 +299,4 @@ $('importFile').addEventListener('change', async e => {
         ...(data.settings || {})
       };
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      backfillJobCosts();
-      const importedBrands = [
-        ...(Array.isArray(data.manufacturers) ? data.manufacturers : []),
-        ...incoming.map(s => s.brand)
-      ].filter(brand => typeof brand === 'string' && brand.trim() && !defaultManufacturers.some(base => base.toLowerCase() === brand.toLowerCase()));
-      localStorage.setItem(MANUFACTURERS_KEY, JSON.stringify([...new Set(importedBrands)]));
-      renderManufacturers();
-      save();
-      saveJobs();
-      savePlannedJobs();
-      saveDryings();
-      savePrinters();
-      renderSettings();
-      renderBackupReminder();
-      showNotice('Sicherung importiert');
-    }
-  } catch (err) {
-    alert('Die Datei konnte nicht importiert werden. Bitte eine Filamentlager-Sicherung auswählen.');
-  } finally {
-    e.target.value = '';
-  }
-});renderManufacturers();renderSettings();updateTypeOptions('');backfillJobCosts();renderJobsPanel();render();
-    })();
-  </script>
-<script>
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-    }
-  </script>
-</body>
-</html>
-
+      backfillJob
