@@ -45,7 +45,7 @@
   </style>
 <style id="visual-polish">
   :root{--bg:#0e1218;--panel:#181e29;--panel2:#202837;--line:#303b4b;--muted:#a8b4c4;--accent:#b0e961;--blue:#8ebeff}
-  body{background:radial-gradient(ellipse at 86% -10%,#2a3a3b 0,transparent 36%),radial-gradient(ellipse at 10% 12%,#1b2430 0,transparent 35%),var(--bg);line-height:1.5}
+  body{background:radial-gradient(ellipse at 86% -10%,rgba(42,58,59,.55),transparent 36%),radial-gradient(ellipse at 10% 12%,rgba(27,36,48,.75),transparent 35%),linear-gradient(rgba(117,156,194,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(117,156,194,.04) 1px,transparent 1px),linear-gradient(rgba(117,156,194,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(117,156,194,.018) 1px,transparent 1px),var(--bg);background-size:auto,auto,32px 32px,32px 32px,160px 160px,160px 160px,auto;background-position:0 0,0 0,center top,center top,center top,center top,0 0;background-attachment:fixed;line-height:1.5}
   .shell{width:min(1240px,calc(100% - 40px));column-gap:24px;padding-top:30px;padding-bottom:64px}
   .top{margin-bottom:26px}
   .logo{box-shadow:0 10px 28px #a6e45b33}
@@ -288,15 +288,4 @@ $('importFile').addEventListener('change', async e => {
         addedAt: s.addedAt || s.purchaseDate || ''
       }));
       jobs = Array.isArray(data.jobs) ? data.jobs : []; plannedJobs = Array.isArray(data.plannedJobs) ? data.plannedJobs : [];
-      dryingEntries = Array.isArray(data.dryingEntries) ? data.dryingEntries : [];
-      printers = Array.isArray(data.printers) ? data.printers : [];
-      settings = {
-        thresholdFilament: 150,
-        thresholdResinMl: 150,
-        thresholdResinG: 150,
-        silicaIntervalDays: 30,
-        lastSilicaCheck: '',
-        ...(data.settings || {})
-      };
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      backfillJob
+    
