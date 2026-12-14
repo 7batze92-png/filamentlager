@@ -124,11 +124,20 @@
   .dashboard-alert:first-child .dashboard-alert-item{border:0;box-shadow:inset 3px 0 currentColor;border-radius:9px;padding:10px 12px 10px 14px;background:rgba(12,16,23,.5)}
   .dashboard-alert:first-child .dashboard-alert-item b{border-color:transparent;border-radius:7px;background:rgba(242,115,115,.13);padding:5px 8px}
   .dashboard-alert:first-child .dashboard-alert-item.due b{background:rgba(255,184,77,.14)}
-  .dashboard-alert:nth-child(2) .dashboard-alert-item.overdue{border-color:#f27373;background:rgba(242,115,115,.1);color:#ff9999}
-  .dashboard-alert:nth-child(2) .dashboard-alert-item.today{border-color:#ffb84d;background:rgba(255,184,77,.1);color:#ffd27a}
-  .dashboard-alert:nth-child(2) .dashboard-alert-item.soon{border-color:#eaa052;background:rgba(234,160,82,.09);color:#ffd19a}
-  .dashboard-alert:nth-child(2) .dashboard-alert-item.upcoming{border-color:#d1b75f;background:rgba(209,183,95,.08);color:#f0df9b}
-  .dashboard-alert:nth-child(2) .dashboard-alert-item.later{border-color:#527750;background:rgba(127,190,120,.08);color:#b8e3b4}
+  .dashboard-alert:nth-child(2) .dashboard-alert-item{gap:9px;border-width:2px;border-left-width:7px;background:#111722;font-weight:650}
+  .dashboard-alert:nth-child(2) .dashboard-alert-item::before{content:"";display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;border-radius:5px;font-size:13px;font-weight:950;line-height:1}
+  .dashboard-alert:nth-child(2) .dashboard-alert-item span{flex:1;color:#f3f6fb}
+  .dashboard-alert:nth-child(2) .dashboard-alert-item b{border:2px solid currentColor;border-radius:7px;background:#0b1018;font-size:11px;font-weight:800;padding:5px 9px}
+  .dashboard-alert:nth-child(2) .dashboard-alert-item.overdue{border-color:#ff5964;border-style:double;background:rgba(255,48,68,.22);color:#ff9299}
+  .dashboard-alert:nth-child(2) .dashboard-alert-item.overdue::before{content:"!";border-radius:50%;background:#ff5964;color:#171015}
+  .dashboard-alert:nth-child(2) .dashboard-alert-item.today{border-color:#ffb000;background:rgba(255,176,0,.2);color:#ffe08a}
+  .dashboard-alert:nth-child(2) .dashboard-alert-item.today::before{content:"●";background:transparent;color:#ffb000;font-size:18px}
+  .dashboard-alert:nth-child(2) .dashboard-alert-item.soon{border-color:#29b6f6;border-style:dashed;background:rgba(41,182,246,.2);color:#83ddff}
+  .dashboard-alert:nth-child(2) .dashboard-alert-item.soon::before{content:"◆";background:transparent;color:#29b6f6;font-size:17px}
+  .dashboard-alert:nth-child(2) .dashboard-alert-item.upcoming{border-color:#fff176;border-style:double;background:rgba(255,241,118,.2);color:#fff7ad}
+  .dashboard-alert:nth-child(2) .dashboard-alert-item.upcoming::before{content:"■";background:transparent;color:#fff176;font-size:15px}
+  .dashboard-alert:nth-child(2) .dashboard-alert-item.later{border-color:#c29aff;border-style:dotted;background:rgba(147,93,255,.2);color:#e0cfff}
+  .dashboard-alert:nth-child(2) .dashboard-alert-item.later::before{content:"○";background:transparent;color:#c29aff;font-size:18px}
   .button.primary{box-shadow:0 6px 18px rgba(176,233,97,.12)}
   .small-btn:hover:not(:disabled){transform:translateY(-1px)}
   .modal-head h2,.record-card h3,.settings-card h3{letter-spacing:-.02em}
@@ -405,4 +414,5 @@ $('importFile').addEventListener('change', async e => {
   </script>
 </body>
 </html>
+
 
