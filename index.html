@@ -278,34 +278,97 @@ function recordJob(e){e.preventDefault();const name=$('jobName').value.trim()||'
       $('jobWeight').addEventListener('input',e=>e.target.setCustomValidity(''));$('historySelectAll').addEventListener('change',()=>{$('historyList').querySelectorAll('[data-select-job]').forEach(box=>box.checked=$('historySelectAll').checked);updateHistorySelection()});$('historyList').addEventListener('change',e=>{if(e.target.matches('[data-select-job]'))updateHistorySelection()});$('deleteSelectedJobs').addEventListener('click',()=>deleteHistoryEntries([...$('historyList').querySelectorAll('[data-select-job]:checked')].map(box=>box.dataset.selectJob)));$('deleteAllJobs').addEventListener('click',()=>deleteHistoryEntries(jobs.map(job=>job.id)));$('historyList').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-job]'),undo=e.target.closest('[data-undo]'),del=e.target.closest('[data-delete-job]');if(edit){openCompletedJobEditor(edit.dataset.editJob);return}if(del){deleteHistoryEntries([del.dataset.deleteJob]);return}if(!undo)return;undoPrintEntry(undo.dataset.undo)});
       $('colorInput').addEventListener('input',updateColorPreview);$('swatchInput').addEventListener('input',()=>{$('colorHint').textContent='Vorschau manuell gewählt.';$('colorHint').style.color='var(--muted)'});$('currentWeight').addEventListener('input',e=>e.target.setCustomValidity(''));
       $('grid').addEventListener('click',e=>{const add=e.target.closest('[data-add-roll]');if(add){const spool=spools.find(s=>s.id===add.dataset.addRoll);if(spool)openAdditionalRoll(spool);return}const reset=e.target.closest('[data-reset-drying]');if(reset){const spool=spools.find(s=>s.id===reset.dataset.resetDrying);if(spool){spool.dryingResetAt=localToday();save();showNotice('Trocknung für diese Rolle zurückgesetzt')}return}const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');if(edit){const s=spools.find(x=>x.id===edit.dataset.edit);if(s)openEditor(s)}if(del){const s=spools.find(x=>x.id===del.dataset.delete);if(s&&confirm(`„${s.brand} · ${s.color}“ aus dem Lager entfernen?`)){spools=spools.filter(x=>x.id!==s.id);save();showNotice('Rolle entfernt')}}});
-$('exportBtn').addEventListener('click',()=>{const exportedAt=new Date().toISOString(),customManufacturers=loadManufacturers().filter(x=>!defaultManufacturers.includes(x)),blob=new Blob([JSON.stringify({app:'Filamentlager',version:7,exportedAt,spools,jobs,plannedJobs,dryingEntries,printers,settings,manufacturers:customManufacturers},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='filamentlager-sicherung.json';a.click();URL.revokeObjectURL(a.href);localStorage.setItem(LAST_BACKUP_KEY,exportedAt);renderSettings();renderBackupReminder();showNotice('Sicherung exportiert')});
+      $('exportBtn').addEventListener('click',()=>{const exportedAt=new Date().toISOString(),customManufacturers=loadManufacturers().filter(x=>!defaultManufacturers.includes(x)),blob=new Blob([JSON.stringify({app:'Filamentlager',version:7,exportedAt,spools,jobs,plannedJobs,dryingEntries,printers,settings,manufacturers:customManufacturers},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='filamentlager-sicherung.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);localStorage.setItem(LAST_BACKUP_KEY,exportedAt);renderSettings();renderBackupReminder();showNotice('Sicherung exportiert')});
 $('importBtn').addEventListener('click', () => $('importFile').click());
 $('importFile').addEventListener('change', async e => {
-  const file = e.target.files[0];
+  const file = e.target.files?.[0];
   if (!file) return;
   try {
     const data = JSON.parse(await file.text());
-    const incoming = Array.isArray(data) ? data : data.spools;
-    if (!Array.isArray(incoming) || incoming.some(s => !s.brand || !s.type || !s.color || !Number.isFinite(Number(s.currentWeight)))) {
-      throw new Error('Ungültige Sicherungsdatei');
+    const incoming = Array.isArray(data) ? data : data?.spools;
+    if (!Array.isArray(incoming) || incoming.some(s => !s || typeof s !== 'object' || typeof s.brand !== 'string' || !s.brand.trim() || typeof s.type !== 'string' || !s.type.trim() || !Number.isFinite(Number(s.currentWeight)) || Number(s.currentWeight) < 0)) {
+      throw new Error('Die Sicherung enthält ungültige oder unvollständige Materialdaten.');
     }
-    const jobCount = Array.isArray(data.jobs) ? data.jobs.length : 0;
-    const dryingCount = Array.isArray(data.dryingEntries) ? data.dryingEntries.length : 0;
-    const printerCount = Array.isArray(data.printers) ? data.printers.length : 0;
+    const readList = (value, label) => {
+      if (value === undefined) return [];
+      if (!Array.isArray(value) || value.some(item => !item || typeof item !== 'object')) throw new Error(`Die Liste „${label}“ in der Sicherung ist ungültig.`);
+      return value;
+    };
+    const importedJobs = readList(data?.jobs, 'Druckaufträge');
+    const importedPlans = readList(data?.plannedJobs, 'geplante Drucke');
+    const importedDryings = readList(data?.dryingEntries, 'Trocknungen');
+    const importedPrinters = readList(data?.printers, 'Drucker');
+    const jobCount = importedJobs.length;
+    const dryingCount = importedDryings.length;
+    const printerCount = importedPrinters.length;
+    const importedSpools = incoming.map(s => ({
+      ...s,
+      id: s.id || crypto.randomUUID(),
+      brand: s.brand.trim(),
+      type: s.type.trim(),
+      color: typeof s.color === 'string' && s.color.trim() ? s.color.trim() : 'Ohne Farbe',
+      materialKind: s.materialKind === 'resin' ? 'resin' : 'filament',
+      unit: s.unit === 'ml' ? 'ml' : 'g',
+      emptyWeight: Number(s.emptyWeight) || 0,
+      currentWeight: Number(s.currentWeight),
+      price: Number(s.price) || 0,
+      nominalWeight: Number(s.nominalWeight) || 1000,
+      purchaseDate: s.purchaseDate || s.addedAt || '',
+      openedAt: s.openedAt || '',
+      density: Number(s.density) || null,
+      location: s.location || '',
+      addedAt: s.addedAt || s.purchaseDate || ''
+    }));
+    const rawSettings = data && typeof data === 'object' && data.settings && typeof data.settings === 'object' && !Array.isArray(data.settings) ? data.settings : {};
     if (confirm(`${incoming.length} Materialeinträge, ${jobCount} Druckaufträge, ${dryingCount} Trocknungen und ${printerCount} Drucker importieren? Die vorhandenen Listen werden ersetzt.`)) {
-      spools = incoming.map(s => ({
-        ...s,
-        id: s.id || crypto.randomUUID(),
-        materialKind: s.materialKind === 'resin' ? 'resin' : 'filament',
-        unit: s.unit === 'ml' ? 'ml' : 'g',
-        emptyWeight: Number(s.emptyWeight) || 0,
-        price: Number(s.price) || 0,
-        nominalWeight: Number(s.nominalWeight) || 1000,
-        purchaseDate: s.purchaseDate || s.addedAt || '',
-        openedAt: s.openedAt || '',
-        density: Number(s.density) || null,
-        location: s.location || '',
-        addedAt: s.addedAt || s.purchaseDate || ''
-      }));
-      jobs = Array.isArray(data.jobs) ? data.jobs : []; plannedJobs = Array.isArray(data.plannedJobs) ? data.plannedJobs : [];
-    
+      spools = importedSpools;
+      jobs = importedJobs;
+      plannedJobs = importedPlans;
+      dryingEntries = importedDryings;
+      printers = importedPrinters;
+      settings = {
+        thresholdFilament: 150,
+        thresholdResinMl: 150,
+        thresholdResinG: 150,
+        silicaIntervalDays: 30,
+        lastSilicaCheck: '',
+        ...rawSettings
+      };
+      backfillJobCosts();
+      const importedBrands = [
+        ...(Array.isArray(data?.manufacturers) ? data.manufacturers : []),
+        ...incoming.map(s => s.brand)
+      ].filter(brand => typeof brand === 'string' && brand.trim() && !defaultManufacturers.some(base => base.toLowerCase() === brand.toLowerCase()));
+      const stored = [
+        [KEY, spools],
+        [JOBS_KEY, jobs],
+        [PLANNED_KEY, plannedJobs],
+        [DRYING_KEY, dryingEntries],
+        [PRINTERS_KEY, printers],
+        [SETTINGS_KEY, settings],
+        [MANUFACTURERS_KEY, [...new Set(importedBrands)]]
+      ];
+      stored.forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)));
+      renderManufacturers();
+      renderSettings();
+      renderBackupReminder();
+      showNotice('Sicherung importiert');
+      setTimeout(() => window.location.reload(), 500);
+    }
+  } catch (err) {
+    console.error('Sicherungsimport fehlgeschlagen', err);
+    alert(`Die Sicherungsdatei konnte nicht importiert werden. ${err instanceof Error ? err.message : 'Bitte eine Filamentlager-Sicherung auswählen.'}`);
+  } finally {
+    e.target.value = '';
+  }
+});renderManufacturers();renderSettings();updateTypeOptions('');backfillJobCosts();renderJobsPanel();render();
+    })();
+  </script>
+<script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>
+
