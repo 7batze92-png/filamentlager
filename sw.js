@@ -1,4 +1,4 @@
-const CACHE_NAME = 'filamentlager-pwa-v20';
+const CACHE_NAME = 'filamentlager-pwa-v21';
 const APP_FILES = [
   './',
   './index.html',
@@ -22,4 +22,5 @@ self.addEventListener('fetch', event => {
     return response;
   })));
 });
+
 
