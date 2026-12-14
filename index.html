@@ -95,6 +95,29 @@
   .dashboard-alert:first-child h3::before{background:#ffb84d;box-shadow:0 0 10px #ffb84d55}
   .dashboard-alert-item{border:1px solid transparent;transition:background-color .15s ease,border-color .15s ease}
   .dashboard-alert-item.upcoming{border-color:#354052}
+  .dashboard-alerts{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px;align-items:start}
+  .dashboard-alert{padding:0;border-radius:15px;background:linear-gradient(145deg,#1b2330,#141a24);border-color:#364355}
+  .dashboard-alert::before{width:3px;background:linear-gradient(180deg,transparent,rgba(142,190,255,.82),transparent)}
+  .dashboard-alert h3{margin:0;padding:13px 15px 11px;border-bottom:1px solid #ffffff0c;background:linear-gradient(100deg,rgba(142,190,255,.09),transparent 72%);font-size:14px}
+  .dashboard-alert:first-child{border-color:#493941;background:linear-gradient(145deg,#211f2a,#171922)}
+  .dashboard-alert:first-child::before{background:linear-gradient(180deg,transparent,rgba(242,115,115,.85),transparent)}
+  .dashboard-alert:first-child h3{background:linear-gradient(100deg,rgba(242,115,115,.11),transparent 72%)}
+  .dashboard-alert h3::before{width:8px;height:8px;flex-basis:8px}
+  .dashboard-alert-list{gap:7px;padding:11px 12px 12px}
+  .dashboard-alert-item{min-height:42px;padding:9px 10px;border-radius:10px;background:rgba(12,16,23,.46);align-items:center;gap:10px}
+  .dashboard-alert-item span{font-weight:550;line-height:1.35}
+  .dashboard-alert-item b{padding:4px 8px;border:1px solid currentColor;border-radius:999px;background:#0e121866;font-size:10px;line-height:1.25}
+  .dashboard-alert-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0;padding:11px 12px 0}
+  .dashboard-alert-count{min-width:0;min-height:58px;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:8px 10px;border-radius:11px;background:rgba(12,16,23,.5);font-size:10px;line-height:1.2}
+  .dashboard-alert-count b{font-size:19px;line-height:1}
+  .dashboard-alert-count.overdue{background:rgba(242,115,115,.09)}
+  .dashboard-alert-count.today{background:rgba(255,184,77,.09)}
+  .dashboard-alert-count.upcoming{background:rgba(142,190,255,.07)}
+  .dashboard-alert-more{margin:10px 12px 12px;border:1px solid #354153;border-radius:10px;background:rgba(12,16,23,.42);padding:0 10px}
+  .dashboard-alert-more summary{padding:9px 0;font-size:11px}
+  .dashboard-alert-more[open]{padding-bottom:9px}
+  .dashboard-alert-more .dashboard-alert-list{padding:0}
+  .dashboard-alert-empty{padding:13px 15px 15px}
   .button.primary{box-shadow:0 6px 18px rgba(176,233,97,.12)}
   .small-btn:hover:not(:disabled){transform:translateY(-1px)}
   .modal-head h2,.record-card h3,.settings-card h3{letter-spacing:-.02em}
