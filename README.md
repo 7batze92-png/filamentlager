@@ -11,6 +11,9 @@ Ein kleiner, lokaler Prototyp zur Verwaltung von 3D-Druck-Filamentrollen.
 Die App enthält Manifest, App-Symbole und einen Service Worker als Grundlage für eine installierbare Web-App. Dafür muss sie über HTTPS oder lokal über `localhost` bereitgestellt werden; ein direktes Öffnen der HTML-Datei (`file://`) reicht nicht. Eine gemeinsame Datenbasis für PC und iPhone ist noch nicht eingerichtet: Der aktuelle Browser-Speicher bleibt je Gerät und Browser getrennt. Vor einem Wechsel in die gehostete Version die Daten im Zielbrowser importieren.
 ## Funktionen
 
+- Die Einkaufsliste unter **Materiallager → Einkaufsliste** schlägt Filament und Resin am oder unter dem Mindestbestand vor. Packungsanzahl und Bestellstatus lassen sich ändern. Freie Einträge und vorhandene Materialien können ergänzt werden. „Gekauftes Gebinde eintragen“ öffnet die Erfassung einer weiteren Rolle oder Flasche.
+- Unter **Statistik → Auswertung je Drucker** erscheinen Betriebszeit, erfasste Druckzeit, Fehldruckquote, Stromverbrauch und Kosten. Mehrfarbdrucke zählen einmal. Fehlende Angaben werden gekennzeichnet.
+
 - Rollen anlegen, bearbeiten und entfernen
 - Resin-Flaschen oder Kanister separat von Filament erfassen, einschließlich Hersteller, Resinart, Farbe, Kaufpreis, Voll- und Restmenge in g oder ml, Dichte, Kaufdatum und Lagerort
 - Resin-Druckverbrauch manuell in g oder ml verbuchen; wenn eine Dichte eingetragen ist, rechnet die App die Menge in die Lagereinheit um und berechnet die anteiligen Kosten
@@ -48,13 +51,13 @@ Die App enthält Manifest, App-Symbole und einen Service Worker als Grundlage f�
 - Daten lokal im Browser speichern
 - Sicherungen als JSON exportieren und wieder importieren
 
-Die Sicherung enthält Filamentrollen und Resin-Gebinde mit Kauf-, Anbruch-, Dichte- und Lagerortdaten, Druckverlauf, Trocknungsprotokolle, Druckerliste, gespeicherte Hersteller und Einstellungen.
+Die Sicherung enthält Filamentrollen und Resin-Gebinde, Druckverlauf, geplante Drucke, Projekte, Einkaufsliste, Trocknungsprotokolle, Druckerliste, gespeicherte Hersteller und Einstellungen.
 
 Für den G-Code-Import wählst du im Fenster „Druckauftrag“ die gespeicherte `.gcode`-Datei aus ELEGOO Slicer. Der Dateiname wird als Druckname verwendet. Die App liest die vom Slicer gespeicherten Grammwerte pro Filamentplatz aus; bei mehreren Materialien ordnest du jeden Platz der passenden Lagerrolle zu. Die Rollenwahl lässt sich ändern. Über „Farbe / Filament hinzufügen“ kannst du zusätzliche Canvas-Farben mit eigener Rolle und Grammzahl ergänzen. Prüfe die Mengen und bestätige den Abzug erst, wenn der Druck beendet ist. Es sind Slicer-Schätzungen und die App erhält derzeit keinen WLAN-Status vom Drucker. G-Code kann auch von einem USB-Stick ausgewählt werden.
 
 Die Druckersuche nutzt die öffentliche, schreibgeschützte API von [3Techs](https://www.3d-tech.org/en/developers), die ohne API-Schlüssel auskommt. Die App lädt Hersteller und Modelle bei Bedarf direkt aus dem Browser. Daten sind teilweise unvollständig und können von Herstellerangaben abweichen; prüfe wichtige Werte beim Hersteller. Wenn die Suche offline nicht verfügbar ist, lassen sich Drucker weiterhin manuell eintragen.
 
-Verlaufseinträge löschen ändert den Filamentbestand nicht. Nutze „Rückgängig“, wenn der Materialverbrauch ebenfalls zurückgebucht werden soll.
+Beim Löschen oder Rückgängigmachen eines erfassten Drucks wird sein Material den vorhandenen Rollen beziehungsweise Gebinden gutgeschrieben.
 
 Filament wird in Gramm geführt. Resin kannst du je Gebinde in Gramm oder Millilitern erfassen; für eine Umrechnung zwischen beiden Einheiten ist die Resindichte erforderlich. Preise werden proportional zur verbrauchten Menge berechnet. Beim Filament wird das separate Leergewicht nicht vom verbleibenden Gewicht abgezogen. Die Dichte kann aus dem Produktdatenblatt übernommen werden. Im Trocknungsbereich erscheinen verfügbare Hersteller-Richtwerte samt Quelle. Fehlt für eine Marke eine konkrete offizielle Temperatur-/Zeitangabe, wird kein Wert geraten. Richtwerte ersetzen nicht die Prüfung der Spulen- und Gerätegrenzen; heiße Trocknungsgeräte beaufsichtigen lassen. Browserdaten bleiben auf diesem PC und in diesem Browserprofil. Exportiere regelmäßig eine Sicherung, wenn du deine Liste behalten möchtest.
 
