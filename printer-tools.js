@@ -40,9 +40,36 @@ window.createPrinterTools = function (ctx) {
     for (const job of getJobs()) {
       if (job.printerId !== printerId) continue;
       const key = job.printId || job.id;
-      prints.set(key, Math.max(prints.get(key) || 0, positive(job.durationHours)));
+      const hours = positive(job.durationHours), minuteHours = Math.round(hours * 60) / 60;
+      const duration = Math.abs(hours - minuteHours) <= 0.00005001 ? minuteHours : hours;
+      prints.set(key, Math.max(prints.get(key) || 0, duration));
     }
     return Math.round([...prints.values()].reduce((a, b) => a + b, 0) * 10000) / 10000;
+  }
+  const roundHours = n => Math.round(n * 10000) / 10000;
+  function operatingHours(printerId) {
+    const printer = findPrinter(printerId);
+    return roundHours(positive(printer?.operatingHoursBase) + trackedHours(printerId));
+  }
+  function setOperatingHours(printer, total) {
+    const tracked = trackedHours(printer.id);
+    if (!Number.isFinite(total) || total < tracked || total < 0) return false;
+    const base = roundHours(total - tracked);
+    // Vor der ersten Kalibrierung verwendeten Wartungspläne nur die erfassten Stunden.
+    // Ihre Zählerstände werden einmalig auf den Gesamtzähler umgestellt.
+    if (printer.operatingHoursBase == null && base > 0 && Array.isArray(printer.maintenanceTasks)) {
+      const shift = value => roundHours(positive(value) + base);
+      printer.maintenanceTasks = printer.maintenanceTasks.map(task => ({
+        ...task,
+        ...(task.startHours != null ? { startHours: shift(task.startHours) } : {}),
+        ...(task.lastHours != null ? { lastHours: shift(task.lastHours) } : {}),
+        ...(Array.isArray(task.log) ? { log: task.log.map(entry => ({
+          ...entry, ...(entry.hours != null ? { hours: shift(entry.hours) } : {})
+        })) } : {})
+      }));
+    }
+    printer.operatingHoursBase = base;
+    return true;
   }
   const dayNumber = date => /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? Date.parse(date + 'T00:00:00Z') / 86400000 : NaN;
   function status(task, hours, today = localToday()) {
@@ -80,7 +107,7 @@ window.createPrinterTools = function (ctx) {
     if (!list || !dashboard) return;
     const printers = getPrinters();
     list.innerHTML = printers.length ? printers.map(p => {
-      const hours = trackedHours(p.id), tasks = taskList(p);
+      const hours = operatingHours(p.id), tasks = taskList(p);
       const rows = tasks.map(t => {
         const s = status(t, hours);
         const log = Array.isArray(t.log) ? t.log : [];
@@ -93,12 +120,12 @@ window.createPrinterTools = function (ctx) {
           '<button class="small-btn delete" data-maint-delete="' + esc(t.id) + '" data-printer="' + esc(p.id) + '">Entfernen</button></div></article>';
       }).join('');
       return '<section class="record-card maintenance-printer"><h3>' + esc(p.brand + ' ' + p.model) + '</h3>' +
-        '<div class="record-meta">' + hoursText(hours) + ' erfasste Druckstunden</div>' +
+        '<div class="record-meta">' + hoursText(hours) + ' Betriebsstunden gesamt · ' + hoursText(trackedHours(p.id)) + ' erfasste Druckstunden</div>' +
         (rows || '<p class="hint">Noch keine Wartungsaufgaben eingetragen.</p>') +
         '<div class="record-actions"><button class="small-btn" data-maint-add="' + esc(p.id) + '">＋ Aufgabe</button>' +
         (!tasks.length ? '<button class="small-btn" data-maint-template="' + esc(p.id) + '">Vorschläge übernehmen</button>' : '') + '</div></section>';
     }).join('') : '<div class="tab-empty">Füge zuerst einen Drucker hinzu.</div>';
-    const alerts = printers.flatMap(p => taskList(p).map(t => ({ p, t, s: status(t, trackedHours(p.id)) })))
+    const alerts = printers.flatMap(p => taskList(p).map(t => ({ p, t, s: status(t, operatingHours(p.id)) })))
       .filter(x => x.s.level !== 'ok').sort((a, b) => (a.s.level === 'due' ? 0 : 1) - (b.s.level === 'due' ? 0 : 1));
     dashboard.hidden = !alerts.length;
     dashboard.innerHTML = alerts.length ? '<h3>Wartung am Drucker</h3>' + alerts.map(x =>
@@ -138,7 +165,7 @@ window.createPrinterTools = function (ctx) {
     if (b.dataset.maintTemplate) {
       if (tasks.length) return;
       p.maintenanceTasks = templates(p).map(([name, intervalDays, intervalHours]) => ({
-        id: uid(), name, intervalDays, intervalHours, startDate: localToday(), startHours: trackedHours(p.id), log: []
+        id: uid(), name, intervalDays, intervalHours, startDate: localToday(), startHours: operatingHours(p.id), log: []
       }));
       savePrinters(); showNotice('Wartungsvorschläge übernommen'); return;
     }
@@ -164,7 +191,7 @@ window.createPrinterTools = function (ctx) {
       el('donePrinter').value = p.id; el('doneTask').value = t.id;
       el('maintenanceDoneTitle').textContent = t.name;
       el('doneDate').value = localToday(); el('doneDate').max = localToday();
-      el('doneHours').value = trackedHours(p.id); el('doneHours').max = trackedHours(p.id);
+      el('doneHours').value = operatingHours(p.id); el('doneHours').max = operatingHours(p.id);
       el('maintenanceDoneDialog').showModal();
     }
   });
@@ -176,7 +203,7 @@ window.createPrinterTools = function (ctx) {
     const days = positive(el('maintenanceDays').value), hours = positive(el('maintenanceHours').value);
     if (!days && !hours) { el('maintenanceDays').setCustomValidity('Bitte mindestens ein Intervall eingeben.'); el('maintenanceDays').reportValidity(); return; }
     const tasks = taskList(p), old = tasks.find(t => t.id === el('maintenanceId').value);
-    const task = { ...(old || { id: uid(), startDate: localToday(), startHours: trackedHours(p.id), log: [] }),
+    const task = { ...(old || { id: uid(), startDate: localToday(), startHours: operatingHours(p.id), log: [] }),
       name: el('maintenanceName').value.trim(), intervalDays: days, intervalHours: hours };
     if (!task.name) return;
     p.maintenanceTasks = old ? tasks.map(t => t.id === old.id ? task : t) : [...tasks, task];
@@ -194,5 +221,5 @@ window.createPrinterTools = function (ctx) {
   });
   el('maintenanceCancel').onclick = () => el('maintenanceDialog').close();
   el('doneCancel').onclick = () => el('maintenanceDoneDialog').close();
-  return { render, energy, trackedHours, powerPreset };
+  return { render, energy, trackedHours, operatingHours, setOperatingHours, powerPreset };
 };
