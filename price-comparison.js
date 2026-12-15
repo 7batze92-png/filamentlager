@@ -96,7 +96,7 @@ window.createPriceComparison = function (ctx) {
     for (const o of getOffers().filter(o=>o.key===key&&(!unit||o.unit===unit))) {
       const price=(Number(o.total)+Number(o.shipping))/Number(o.size)*1000;
       if(!Number.isFinite(price)||price<0)continue;
-      if(!best.has(o.unit)||price<best.get(o.unit).price)best.set(o.unit,{price,unit:o.unit,source:o.source,date:o.date});
+      if(!best.has(o.unit)||price<best.get(o.unit).price)best.set(o.unit,{price,unit:o.unit,source:o.source,date:o.date,url:safeUrl(o.url)});
     }
     return [...best.values()];
   }

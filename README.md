@@ -12,7 +12,9 @@ Die App enthält Manifest, App-Symbole und einen Service Worker als Grundlage f�
 ## Funktionen
 
 - Die Einkaufsliste unter **Materiallager → Einkaufsliste** schlägt Filament und Resin am oder unter dem Mindestbestand vor. Packungsanzahl und Bestellstatus lassen sich ändern. Freie Einträge und vorhandene Materialien können ergänzt werden. „Gekauftes Gebinde eintragen“ öffnet die Erfassung einer weiteren Rolle oder Flasche.
-- **Preise vergleichen** öffnet Suchlinks zu Amazon, eBay und verfügbaren Herstellerseiten. Angebote lassen sich mit Versand und Gesamtmenge speichern. Die App berechnet den Grundpreis je kg oder Liter und markiert den günstigsten eingetragenen Grundpreis pro Einheit. Preise werden manuell erfasst.
+- Die Einkaufskarten zeigen passende, verfügbare 1-kg-Herstellerangebote von ELEGOO, SUNLU und Eryone direkt an. Preis, Produktlink und Prüfdatum stammen aus einem öffentlichen Katalog. Versand kann zusätzlich anfallen. Bei ELEGOO wird PLA mit RFID bei Bedarf ausdrücklich als Alternative angezeigt.
+- GitHub Actions aktualisiert den öffentlichen Preiskatalog täglich. Der Workflow überträgt keine Lagerdaten. Die App lädt den Katalog beim Öffnen und verwendet offline den mitgelieferten Stand. Wenn eine Quelle ausfällt, bleibt ihr letzter Stand mit Prüfdatum erhalten. Nach 72 Stunden wird er als zuletzt bekannt gekennzeichnet.
+- **Preise vergleichen** öffnet Suchlinks zu Amazon, eBay und verfügbaren Herstellerseiten. Angebote lassen sich mit Versand und Gesamtmenge speichern. Die App zeigt den günstigsten eingetragenen Grundpreis pro Einheit in der Einkaufskarte an. Automatische Amazon- und eBay-Preise benötigen gesonderte freigegebene Schnittstellenzugänge und sind derzeit nicht enthalten. Andere Hersteller, nicht eindeutig zuordenbare Farben und andere Gebindegrößen erhalten keinen automatisch zugeordneten Preis.
 - Unter **Statistik → Auswertung je Drucker** erscheinen Betriebszeit, erfasste Druckzeit, Fehldruckquote, Stromverbrauch und Kosten. Mehrfarbdrucke zählen einmal. Fehlende Angaben werden gekennzeichnet.
 
 - Rollen anlegen, bearbeiten und entfernen

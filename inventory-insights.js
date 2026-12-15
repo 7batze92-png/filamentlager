@@ -2,7 +2,7 @@
 window.createInventoryInsights = function (ctx) {
   const { getSpools, getJobs, getPrinters, getShopping, saveShopping, spoolProductKey,
     stockThreshold, remaining, unitOf, isResin, materialName, amount, esc, money,
-    formatOperatingHours, operatingHours, openAdditionalRoll, openPriceComparison, getBestPrices, showNotice } = ctx;
+    formatOperatingHours, operatingHours, openAdditionalRoll, openPriceComparison, getBestPrices, getManufacturerPrice, showNotice } = ctx;
   const el = id => document.getElementById(id);
   const num = n => Number.isFinite(Number(n)) ? Math.max(0, Number(n)) : 0;
   const count = n => Math.min(999, Math.max(1, Math.floor(num(n) || 1)));
@@ -56,7 +56,21 @@ window.createInventoryInsights = function (ctx) {
     }
     if (changed) saveShopping();
     const rows = shoppingRows(), visible=rows.filter(r=>!r.hidden), hidden=rows.filter(r=>r.hidden);
-    const priceSummary = r => (getBestPrices(r.key,r.unit)||[]).map(p=>'<div class="record-meta">Günstigster erfasster Grundpreis · '+esc(p.source)+' · '+money(p.price)+' / '+(p.unit==='ml'?'L':'kg')+' inkl. Versand</div>').join('');
+    const priceSummary = r => {
+      const automatic=r.spool&&getManufacturerPrice?.(r.spool);
+      const manual=(getBestPrices(r.key,r.unit)||[]).map(p=>{
+        let link='';
+        try { const u=new URL(p.url); if(['https:','http:'].includes(u.protocol)) link=' <a target="_blank" rel="noopener noreferrer" href="'+esc(u.href)+'">↗</a>'; } catch {}
+        return '<div class="record-meta">Günstigstes erfasstes Angebot · '+esc(p.source)+' · '+money(p.price)+' / '+(p.unit==='ml'?'L':'kg')+' inkl. Versand'+link+'</div>';
+      }).join('');
+      if(!automatic) return (manual||'<div class="shop-price-empty">Kein automatisch zugeordneter Preis</div>');
+      const date=new Date(automatic.checkedAt);
+      const age=Date.now()-date.getTime(), stale=age>72*60*60*1000;
+      const checked=date.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+      return '<div class="shop-auto-price"><div><span>'+(automatic.alternative?'Alternative PLA (RFID)':stale?'Zuletzt bekannter Herstellerpreis':'Herstellerpreis')+'</span><strong>'+money(automatic.price)+'</strong></div>'+
+        '<a href="'+esc(automatic.url)+'" target="_blank" rel="noopener noreferrer">'+esc(automatic.source)+' ↗</a>'+
+        '<small>1 kg · zzgl. möglichem Versand · geprüft am '+esc(checked)+'</small></div>'+manual;
+    };
     const rowHtml = r => '<article class="record-card shopping-row"><div class="shopping-heading"><h3>'+esc(r.label)+'</h3>'+
       '<span class="planned-badge">'+(r.automatic?'Bestand niedrig':'Manuell')+'</span></div>'+
       (r.spool?'<div class="record-meta">Im Lager '+amount(r.stock,r.unit)+' · Nennmenge je Packung '+amount(num(r.spool.nominalWeight)||1000,r.unit)+'</div>':'')+
