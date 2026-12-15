@@ -2,7 +2,7 @@
 window.createInventoryInsights = function (ctx) {
   const { getSpools, getJobs, getPrinters, getShopping, saveShopping, spoolProductKey,
     stockThreshold, remaining, unitOf, isResin, materialName, amount, esc, money,
-    formatOperatingHours, operatingHours, openAdditionalRoll, showNotice } = ctx;
+    formatOperatingHours, operatingHours, openAdditionalRoll, openPriceComparison, getBestPrices, showNotice } = ctx;
   const el = id => document.getElementById(id);
   const num = n => Number.isFinite(Number(n)) ? Math.max(0, Number(n)) : 0;
   const count = n => Math.min(999, Math.max(1, Math.floor(num(n) || 1)));
@@ -56,12 +56,13 @@ window.createInventoryInsights = function (ctx) {
     }
     if (changed) saveShopping();
     const rows = shoppingRows(), visible=rows.filter(r=>!r.hidden), hidden=rows.filter(r=>r.hidden);
+    const priceSummary = r => (getBestPrices(r.key,r.unit)||[]).map(p=>'<div class="record-meta">Günstigster erfasster Grundpreis · '+esc(p.source)+' · '+money(p.price)+' / '+(p.unit==='ml'?'L':'kg')+' inkl. Versand</div>').join('');
     const rowHtml = r => '<article class="record-card shopping-row"><div class="shopping-heading"><h3>'+esc(r.label)+'</h3>'+
       '<span class="planned-badge">'+(r.automatic?'Bestand niedrig':'Manuell')+'</span></div>'+
       (r.spool?'<div class="record-meta">Im Lager '+amount(r.stock,r.unit)+' · Nennmenge je Packung '+amount(num(r.spool.nominalWeight)||1000,r.unit)+'</div>':'')+
-      '<div class="shopping-controls"><label>Packungen <input type="number" min="1" max="999" step="1" value="'+r.packages+'" data-shop-quantity="'+esc(r.key)+'"></label>'+
+      priceSummary(r)+'<div class="shopping-controls"><label>Packungen <input type="number" min="1" max="999" step="1" value="'+r.packages+'" data-shop-quantity="'+esc(r.key)+'"></label>'+
       '<label class="shopping-check"><input type="checkbox" data-shop-ordered="'+esc(r.key)+'" '+(r.entry?.ordered?'checked':'')+'> Bestellt</label></div>'+
-      '<div class="record-actions">'+(r.spool?'<button type="button" class="small-btn" data-shop-buy="'+esc(r.key)+'">Gekauftes Gebinde eintragen</button>':'')+
+      '<div class="record-actions"><button type="button" class="small-btn" data-shop-prices="'+esc(r.key)+'">Preise vergleichen</button>'+(r.spool?'<button type="button" class="small-btn" data-shop-buy="'+esc(r.key)+'">Gekauftes Gebinde eintragen</button>':'')+
       '<button type="button" class="small-btn" data-shop-remove="'+esc(r.key)+'">'+(r.automatic?'Vorschlag ausblenden':'Entfernen')+'</button></div></article>';
     box.innerHTML=(visible.length?visible.map(rowHtml).join(''):'<div class="tab-empty"><strong>Keine offenen Einkäufe</strong>Bei niedrigem Bestand erscheinen hier automatisch Vorschläge.</div>')+
       (hidden.length?'<details class="shopping-hidden"><summary>'+hidden.length+' ausgeblendete Vorschläge</summary>'+hidden.map(r=>
@@ -109,8 +110,9 @@ window.createInventoryInsights = function (ctx) {
   });
   list.addEventListener('click',e=>{
     const b=e.target.closest('button'); if (!b) return;
-    const key=b.dataset.shopBuy||b.dataset.shopRemove||b.dataset.shopRestore;
+    const key=b.dataset.shopBuy||b.dataset.shopRemove||b.dataset.shopRestore||b.dataset.shopPrices;
     const row=shoppingRows().find(r=>r.key===key); if (!row) return;
+    if (b.dataset.shopPrices) { openPriceComparison(row); return; }
     if (b.dataset.shopBuy && row.spool) { pendingPurchase=key; openAdditionalRoll(row.spool); return; }
     if (b.dataset.shopRestore) { ensure(row).hidden=false; persist(); return; }
     if (b.dataset.shopRemove) {
