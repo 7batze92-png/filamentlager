@@ -7,8 +7,30 @@ window.createPrinterTools = function (ctx) {
   const roundMoney = n => Math.round((n + Number.EPSILON) * 100) / 100;
   const hoursText = n => positive(n).toLocaleString('de-DE', { maximumFractionDigits: 2 });
   const findPrinter = id => getPrinters().find(p => p.id === id);
-  function energy(printer, hours) {
-    const watts = positive(printer?.averageWatts);
+  const normalizeModel = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  function powerPreset(brand, model) {
+    const b = normalizeModel(brand);
+    let m = normalizeModel(model);
+    if (b && m.startsWith(b)) m = m.slice(b.length);
+    if (b === 'elegoo' && ['centauricarbon2', 'centauricarbon2combo'].includes(m)) {
+      return { watts: 110, materials: { PLA: 110, PETG: 180, TPU: 110 }, note: 'PLA/TPU 110 W, PETG 180 W · Praxistest', url: 'https://drucktipps3d.de/centauri-carbon-2-combo-elegoos-erster-multifarbdrucker/' };
+    }
+    if (b === 'sovol' && m === 'sv01') return { watts: 103, materials: {}, note: '103 W · Praxistest', url: 'https://makerfun3d.com/first-look-sovol-3d-sv01-3d-direct-drive-3d-printer' };
+    if (b === 'elegoo' && m === 'mars2pro') return { watts: 30, materials: {}, note: '30 W · Richtwert aus einem Messbericht', url: 'https://www.reddit.com/r/ElegooMars/comments/1grbkcz/wattage_of_mars_2_pro/' };
+    if (b === 'elegoo' && ['saturn', 'saturn1', 'saturn1generation', 'saturnerstegeneration', 'saturnfirstgeneration', 'saturn4k'].includes(m)) {
+      return { watts: 60, materials: {}, note: '60 W · vorläufige Schätzung', url: 'https://www.3dpricetag.com/guides/3d-printing-electricity-costs' };
+    }
+    return null;
+  }
+  function energy(printer, hours, materials = []) {
+    const baseWatts = positive(printer?.averageWatts);
+    const profiles = printer?.materialWatts || {};
+    const entries = Array.isArray(materials) ? materials.filter(m => positive(m.quantity) > 0) : [];
+    const sum = entries.reduce((n, m) => n + positive(m.quantity), 0);
+    const watts = sum ? entries.reduce((n, m) => {
+      const type = String(m.type || '').toUpperCase().match(/^(PLA|PETG|TPU)\b/)?.[1];
+      return n + (positive(profiles[type]) || baseWatts) * positive(m.quantity);
+    }, 0) / sum : baseWatts;
     const rate = positive(getSettings().electricityRate);
     const kWh = watts * positive(hours) / 1000;
     return { watts, rate, kWh, cost: roundMoney(kWh * rate), configured: watts > 0 && rate > 0 };
@@ -172,5 +194,5 @@ window.createPrinterTools = function (ctx) {
   });
   el('maintenanceCancel').onclick = () => el('maintenanceDialog').close();
   el('doneCancel').onclick = () => el('maintenanceDoneDialog').close();
-  return { render, energy, trackedHours };
+  return { render, energy, trackedHours, powerPreset };
 };
