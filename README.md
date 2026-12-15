@@ -12,6 +12,7 @@ Die App enthält Manifest, App-Symbole und einen Service Worker als Grundlage f�
 ## Funktionen
 
 - Die Einkaufsliste unter **Materiallager → Einkaufsliste** schlägt Filament und Resin am oder unter dem Mindestbestand vor. Packungsanzahl und Bestellstatus lassen sich ändern. Freie Einträge und vorhandene Materialien können ergänzt werden. „Gekauftes Gebinde eintragen“ öffnet die Erfassung einer weiteren Rolle oder Flasche.
+- **Preise vergleichen** öffnet Suchlinks zu Amazon, eBay und verfügbaren Herstellerseiten. Angebote lassen sich mit Versand und Gesamtmenge speichern. Die App berechnet den Grundpreis je kg oder Liter und markiert den günstigsten eingetragenen Grundpreis pro Einheit. Preise werden manuell erfasst.
 - Unter **Statistik → Auswertung je Drucker** erscheinen Betriebszeit, erfasste Druckzeit, Fehldruckquote, Stromverbrauch und Kosten. Mehrfarbdrucke zählen einmal. Fehlende Angaben werden gekennzeichnet.
 
 - Rollen anlegen, bearbeiten und entfernen
@@ -51,7 +52,7 @@ Die App enthält Manifest, App-Symbole und einen Service Worker als Grundlage f�
 - Daten lokal im Browser speichern
 - Sicherungen als JSON exportieren und wieder importieren
 
-Die Sicherung enthält Filamentrollen und Resin-Gebinde, Druckverlauf, geplante Drucke, Projekte, Einkaufsliste, Trocknungsprotokolle, Druckerliste, gespeicherte Hersteller und Einstellungen.
+Die Sicherung enthält Filamentrollen und Resin-Gebinde, Druckverlauf, geplante Drucke, Projekte, Einkaufsliste, eingetragene Preisangebote, Trocknungsprotokolle, Druckerliste, gespeicherte Hersteller und Einstellungen.
 
 Für den G-Code-Import wählst du im Fenster „Druckauftrag“ die gespeicherte `.gcode`-Datei aus ELEGOO Slicer. Der Dateiname wird als Druckname verwendet. Die App liest die vom Slicer gespeicherten Grammwerte pro Filamentplatz aus; bei mehreren Materialien ordnest du jeden Platz der passenden Lagerrolle zu. Die Rollenwahl lässt sich ändern. Über „Farbe / Filament hinzufügen“ kannst du zusätzliche Canvas-Farben mit eigener Rolle und Grammzahl ergänzen. Prüfe die Mengen und bestätige den Abzug erst, wenn der Druck beendet ist. Es sind Slicer-Schätzungen und die App erhält derzeit keinen WLAN-Status vom Drucker. G-Code kann auch von einem USB-Stick ausgewählt werden.
 
