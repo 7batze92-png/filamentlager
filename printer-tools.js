@@ -47,13 +47,29 @@ window.createPrinterTools = function (ctx) {
     return Math.round([...prints.values()].reduce((a, b) => a + b, 0) * 10000) / 10000;
   }
   const roundHours = n => Math.round(n * 10000) / 10000;
+  const totalMinutes = n => Math.round(positive(n) * 60);
+  function formatOperatingHours(value) {
+    const minutes = totalMinutes(value);
+    return hoursText(Math.floor(minutes / 60)) + ' h ' + (minutes % 60) + ' min';
+  }
+  function fillHoursMinutes(hoursId, minutesId, value) {
+    const minutes = totalMinutes(value);
+    el(hoursId).value = Math.floor(minutes / 60);
+    el(minutesId).value = minutes % 60;
+  }
+  function readHoursMinutes(hoursId, minutesId, original = 0) {
+    const minutes = positive(el(hoursId).value) * 60 + positive(el(minutesId).value);
+    // Beim unveränderten Speichern ältere, genauer erfasste Werte erhalten.
+    return minutes === totalMinutes(original) ? original : roundHours(minutes / 60);
+  }
   function operatingHours(printerId) {
     const printer = findPrinter(printerId);
     return roundHours(positive(printer?.operatingHoursBase) + trackedHours(printerId));
   }
   function setOperatingHours(printer, total) {
     const tracked = trackedHours(printer.id);
-    if (!Number.isFinite(total) || total < tracked || total < 0) return false;
+    if (!Number.isFinite(total) || totalMinutes(total) < totalMinutes(tracked) || total < 0) return false;
+    total = Math.max(total, tracked);
     const base = roundHours(total - tracked);
     // Vor der ersten Kalibrierung verwendeten Wartungspläne nur die erfassten Stunden.
     // Ihre Zählerstände werden einmalig auf den Gesamtzähler umgestellt.
@@ -84,7 +100,7 @@ window.createPrinterTools = function (ctx) {
     const soon = !due && ((daysLeft !== null && daysLeft <= Math.min(7, Math.max(1, Math.floor(days * .1)))) || (hoursLeft !== null && hoursLeft <= Math.min(10, Math.max(.1, cycleHours * .1))));
     const parts = [];
     if (daysLeft !== null) parts.push(daysLeft < 0 ? Math.abs(daysLeft) + ' Tage überfällig' : daysLeft === 0 ? 'Heute fällig' : 'In ' + daysLeft + ' Tagen');
-    if (hoursLeft !== null) parts.push(hoursLeft <= 0 ? 'Stundenintervall erreicht' : 'In ' + hoursText(hoursLeft) + ' Druckstunden');
+    if (hoursLeft !== null) parts.push(hoursLeft <= 0 ? 'Stundenintervall erreicht' : 'In ' + formatOperatingHours(hoursLeft) + ' Druckzeit');
     return { level: due ? 'due' : soon ? 'soon' : 'ok', parts };
   }
   function templates(printer) {
@@ -114,13 +130,13 @@ window.createPrinterTools = function (ctx) {
         return '<article class="maintenance-task"><div class="maintenance-task-head"><strong>' + esc(t.name) + '</strong>' + badge(s) + '</div>' +
           '<div class="record-meta">' + esc(s.parts.join(' · ')) + '</div>' +
           '<div class="record-meta">' + (t.lastDate ? 'Zuletzt erledigt: ' + formatDate(t.lastDate) : 'Planstart: ' + formatDate(t.startDate)) + '</div>' +
-          (log.length ? '<details class="maintenance-log"><summary>Wartungsverlauf (' + log.length + ')</summary>' + log.map((l,i) => '<div>' + formatDate(l.date) + ' · ' + hoursText(l.hours) + ' erfasste h <button class="small-btn" data-maint-log-delete="' + esc(t.id) + '" data-log-index="' + i + '" data-printer="' + esc(p.id) + '">Entfernen</button></div>').reverse().join('') + '</details>' : '') +
+          (log.length ? '<details class="maintenance-log"><summary>Wartungsverlauf (' + log.length + ')</summary>' + log.map((l,i) => '<div>' + formatDate(l.date) + ' · Zählerstand ' + formatOperatingHours(l.hours) + ' <button class="small-btn" data-maint-log-delete="' + esc(t.id) + '" data-log-index="' + i + '" data-printer="' + esc(p.id) + '">Entfernen</button></div>').reverse().join('') + '</details>' : '') +
           '<div class="record-actions"><button class="small-btn" data-maint-done="' + esc(t.id) + '" data-printer="' + esc(p.id) + '">Erledigt eintragen</button>' +
           '<button class="small-btn" data-maint-edit="' + esc(t.id) + '" data-printer="' + esc(p.id) + '">Bearbeiten</button>' +
           '<button class="small-btn delete" data-maint-delete="' + esc(t.id) + '" data-printer="' + esc(p.id) + '">Entfernen</button></div></article>';
       }).join('');
       return '<section class="record-card maintenance-printer"><h3>' + esc(p.brand + ' ' + p.model) + '</h3>' +
-        '<div class="record-meta">' + hoursText(hours) + ' Betriebsstunden gesamt · ' + hoursText(trackedHours(p.id)) + ' erfasste Druckstunden</div>' +
+        '<div class="record-meta">' + formatOperatingHours(hours) + ' Betriebszeit gesamt · ' + formatOperatingHours(trackedHours(p.id)) + ' erfasste Druckzeit</div>' +
         (rows || '<p class="hint">Noch keine Wartungsaufgaben eingetragen.</p>') +
         '<div class="record-actions"><button class="small-btn" data-maint-add="' + esc(p.id) + '">＋ Aufgabe</button>' +
         (!tasks.length ? '<button class="small-btn" data-maint-template="' + esc(p.id) + '">Vorschläge übernehmen</button>' : '') + '</div></section>';
@@ -142,7 +158,7 @@ window.createPrinterTools = function (ctx) {
     '<dialog id="maintenanceDoneDialog"><div class="modal-head"><h2>Wartung erledigt</h2><p id="maintenanceDoneTitle"></p></div>' +
     '<form class="form" id="maintenanceDoneForm"><input type="hidden" id="donePrinter"><input type="hidden" id="doneTask">' +
     '<div class="field"><label for="doneDate">Wartungsdatum</label><input id="doneDate" type="date" required></div>' +
-    '<div class="field"><label for="doneHours">Erfasste Druckstunden bei Wartung</label><input id="doneHours" type="number" min="0" step="0.0001" required></div>' +
+    '<div class="field"><label for="doneHours">Betriebszeit bei Wartung</label><div class="duration-inputs"><input id="doneHours" type="number" min="0" step="1" aria-label="Stunden bei Wartung" required><input id="doneMinutes" type="number" min="0" max="59" step="1" aria-label="Minuten bei Wartung" required></div></div>' +
     '<div class="modal-actions"><button type="button" class="button" id="doneCancel">Abbrechen</button><button type="submit" class="button primary">Erledigung speichern</button></div></form></dialog>';
   document.body.insertAdjacentHTML('beforeend', dialog);
   function openTask(p, t) {
@@ -191,7 +207,8 @@ window.createPrinterTools = function (ctx) {
       el('donePrinter').value = p.id; el('doneTask').value = t.id;
       el('maintenanceDoneTitle').textContent = t.name;
       el('doneDate').value = localToday(); el('doneDate').max = localToday();
-      el('doneHours').value = operatingHours(p.id); el('doneHours').max = operatingHours(p.id);
+      fillHoursMinutes('doneHours', 'doneMinutes', operatingHours(p.id));
+      el('doneHours').setCustomValidity('');
       el('maintenanceDoneDialog').showModal();
     }
   });
@@ -213,13 +230,20 @@ window.createPrinterTools = function (ctx) {
     e.preventDefault();
     const p = findPrinter(el('donePrinter').value), t = p && taskList(p).find(x => x.id === el('doneTask').value);
     if (!t) return;
-    const date = el('doneDate').value, hours = positive(el('doneHours').value);
+    const current = operatingHours(p.id), hours = readHoursMinutes('doneHours', 'doneMinutes', current);
+    if (totalMinutes(hours) > totalMinutes(current)) {
+      el('doneHours').setCustomValidity('Der Zählerstand darf den aktuellen Gesamtzähler nicht überschreiten.');
+      el('doneHours').reportValidity(); return;
+    }
+    const date = el('doneDate').value;
     t.log = [...(Array.isArray(t.log) ? t.log : []), { date, hours }];
     const latest = t.log.slice().sort((a,b) => (a.date || '').localeCompare(b.date || '') || positive(a.hours)-positive(b.hours)).at(-1);
     t.lastDate = latest.date; t.lastHours = positive(latest.hours);
     savePrinters(); el('maintenanceDoneDialog').close(); showNotice('Wartung gespeichert');
   });
+  for (const id of ['doneHours', 'doneMinutes']) el(id).addEventListener('input', () => el('doneHours').setCustomValidity(''));
   el('maintenanceCancel').onclick = () => el('maintenanceDialog').close();
   el('doneCancel').onclick = () => el('maintenanceDoneDialog').close();
-  return { render, energy, trackedHours, operatingHours, setOperatingHours, powerPreset };
+  return { render, energy, trackedHours, operatingHours, setOperatingHours, formatOperatingHours,
+    fillHoursMinutes, readHoursMinutes, powerPreset };
 };
