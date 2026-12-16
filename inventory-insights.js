@@ -2,7 +2,8 @@
 window.createInventoryInsights = function (ctx) {
   const { getSpools, getJobs, getPrinters, getShopping, saveShopping, spoolProductKey,
     stockThreshold, remaining, unitOf, isResin, materialName, amount, esc, money,
-    formatOperatingHours, operatingHours, openAdditionalRoll, openPriceComparison, getBestPrices, getManufacturerPrice, showNotice } = ctx;
+    formatOperatingHours, operatingHours, openAdditionalRoll, openPriceComparison, getBestPrices, getManufacturerPrice,
+    getManufacturers, getMaterialTypes, getColorChoices, showNotice } = ctx;
   const el = id => document.getElementById(id);
   const num = n => Number.isFinite(Number(n)) ? Math.max(0, Number(n)) : 0;
   const count = n => Math.min(999, Math.max(1, Math.floor(num(n) || 1)));
@@ -25,15 +26,17 @@ window.createInventoryInsights = function (ctx) {
   function shoppingRows() {
     const catalog = products(), entries = getShopping(), rows = [];
     for (const product of catalog.values()) {
-      const entry = entries.find(e => e.productKey === product.key);
-      if (low(product) || entry?.manual) rows.push({
-        ...product, entry, packages: entry ? count(entry.packages) : suggested(product),
-        automatic: low(product), hidden: !!entry?.hidden
+      const matching=entries.filter(e=>e.productKey===product.key);
+      if(!matching.length&&low(product)) rows.push({...product,packages:suggested(product),automatic:true,hidden:false});
+      for(const entry of matching) if(low(product)||entry.manual) rows.push({
+        ...product,key:entry.shoppingKey||product.key,spool:entry.material||product.spool,entry,
+        packages:count(entry.packages),automatic:low(product),hidden:!!entry.hidden
       });
     }
     for (const entry of entries) {
       if (entry.productKey && catalog.has(entry.productKey)) continue;
-      if (entry.manual) rows.push({ key: entry.productKey || 'free:'+entry.id, label: entry.label || 'Einkauf',
+      if (entry.manual) rows.push({ key: entry.shoppingKey || entry.productKey || 'free:'+entry.id, label: entry.label || 'Einkauf',
+        spool:entry.material, unit:entry.material?.unit, plannedOnly:!!entry.material,
         entry, packages: count(entry.packages), automatic: false, hidden: false });
     }
     return rows.sort((a,b) => a.label.localeCompare(b.label,'de',{numeric:true}));
@@ -73,7 +76,7 @@ window.createInventoryInsights = function (ctx) {
     };
     const rowHtml = r => '<article class="record-card shopping-row"><div class="shopping-heading"><h3>'+esc(r.label)+'</h3>'+
       '<span class="planned-badge">'+(r.automatic?'Bestand niedrig':'Manuell')+'</span></div>'+
-      (r.spool?'<div class="record-meta">Im Lager '+amount(r.stock,r.unit)+' · Nennmenge je Packung '+amount(num(r.spool.nominalWeight)||1000,r.unit)+'</div>':'')+
+      (r.spool?'<div class="record-meta">'+(r.plannedOnly?'Noch nicht im Lager':'Im Lager '+amount(r.stock,r.unit))+' · Nennmenge je Packung '+amount(num(r.spool.nominalWeight)||1000,r.unit)+'</div>':'')+
       priceSummary(r)+'<div class="shopping-controls"><label>Packungen <input type="number" min="1" max="999" step="1" value="'+r.packages+'" data-shop-quantity="'+esc(r.key)+'"></label>'+
       '<label class="shopping-check"><input type="checkbox" data-shop-ordered="'+esc(r.key)+'" '+(r.entry?.ordered?'checked':'')+'> Bestellt</label></div>'+
       '<div class="record-actions"><button type="button" class="small-btn" data-shop-prices="'+esc(r.key)+'">Preise vergleichen</button>'+(r.spool?'<button type="button" class="small-btn" data-shop-buy="'+esc(r.key)+'">Gekauftes Gebinde eintragen</button>':'')+
@@ -83,37 +86,30 @@ window.createInventoryInsights = function (ctx) {
         '<div class="project-record"><span>'+esc(r.label)+'</span><button type="button" class="small-btn" data-shop-restore="'+esc(r.key)+'">Wieder anzeigen</button></div>').join('')+'</details>':'');
     el('shoppingCount').textContent=visible.length+' '+(visible.length===1?'Eintrag':'Einträge');
   }
-  const dialog='<dialog id="shoppingDialog"><div class="modal-head"><h2>Einkauf ergänzen</h2></div><form class="form" id="shoppingForm">'+
-    '<div class="field full"><label for="shoppingProduct">Material aus dem Lager</label><select id="shoppingProduct"></select></div>'+
-    '<div class="field full" id="shoppingFreeField"><label for="shoppingFree">Freier Eintrag</label><input id="shoppingFree" maxlength="160" placeholder="z. B. SUNLU PLA · Sakura Pink"></div>'+
-    '<div class="field"><label for="shoppingPackages">Packungen</label><input id="shoppingPackages" type="number" min="1" max="999" step="1" value="1" required></div>'+
-    '<div class="modal-actions"><button type="button" class="button" id="shoppingCancel">Abbrechen</button><button type="submit" class="button primary">Auf Liste setzen</button></div></form></dialog>';
-  document.body.insertAdjacentHTML('beforeend',dialog);
-  function updateFree() {
-    const free=!el('shoppingProduct').value;
-    el('shoppingFreeField').hidden=!free; el('shoppingFree').required=free; el('shoppingFree').disabled=!free;
-  }
-  el('addShoppingBtn').onclick=()=>{
-    el('shoppingForm').reset(); const select=el('shoppingProduct');
-    select.replaceChildren(new Option('Freier Eintrag',''));
-    for (const p of [...products().values()].sort((a,b)=>a.label.localeCompare(b.label,'de'))) select.add(new Option(p.label,p.key));
-    updateFree(); el('shoppingDialog').showModal();
-  };
-  el('shoppingProduct').onchange=updateFree;
-  el('shoppingCancel').onclick=()=>el('shoppingDialog').close();
-  el('shoppingForm').onsubmit=e=>{
-    e.preventDefault(); const key=el('shoppingProduct').value, packages=count(el('shoppingPackages').value);
-    if (key) {
-      const p=products().get(key); if (!p) return;
-      let entry=getShopping().find(x=>x.productKey===key);
-      if (!entry) { entry={id:crypto.randomUUID(),productKey:key}; getShopping().push(entry); }
-      Object.assign(entry,{label:p.label,packages,manual:true,hidden:false});
+  function addSelection({key,label:chosen,material,packages}) {
+    if(!key&&!material) {
+      getShopping().push({id:crypto.randomUUID(),label:chosen,packages,manual:true,ordered:false});
     } else {
-      const text=el('shoppingFree').value.trim(); if (!text) return;
-      getShopping().push({id:crypto.randomUUID(),label:text,packages,manual:true,ordered:false});
+      const catalog=products(), product=material?spoolProductKey(material):key;
+      const size=Number(material?.nominalWeight||catalog.get(product)?.spool.nominalWeight)||1000;
+      let entry=getShopping().find(e=>e.productKey===product&&
+        (Number(e.material?.nominalWeight||catalog.get(product)?.spool.nominalWeight)||1000)===size);
+      if(!entry) {
+        entry={id:crypto.randomUUID(),productKey:product,shoppingKey:product+'|pack:'+size};
+        getShopping().push(entry);
+      }
+      const previous=entry.manual&&!entry.hidden?count(entry.packages):0;
+      Object.assign(entry,{label:material?label(material):chosen,packages:Math.min(999,previous+packages),
+        manual:true,hidden:false,ordered:false});
+      if(material)entry.material=material;
     }
-    persist(); el('shoppingDialog').close(); showNotice('Einkaufsliste gespeichert');
-  };
+    persist();showNotice('Einkaufsliste gespeichert');
+  }
+  const picker=window.createShoppingPicker({getProducts:products,getBrands:()=>[
+    ...getManufacturers(),...getShopping().map(e=>e.material?.brand).filter(Boolean)],
+    getTypes:getMaterialTypes,getColors:getColorChoices,
+    getSpools:()=>[...getSpools(),...getShopping().map(e=>e.material).filter(Boolean)], onAdd:addSelection,esc,amount});
+  el('addShoppingBtn').onclick=picker.open;
   const list=el('shoppingList');
   list.addEventListener('change',e=>{
     const t=e.target, key=t.dataset.shopQuantity||t.dataset.shopOrdered; if (!key) return;
@@ -127,7 +123,7 @@ window.createInventoryInsights = function (ctx) {
     const key=b.dataset.shopBuy||b.dataset.shopRemove||b.dataset.shopRestore||b.dataset.shopPrices;
     const row=shoppingRows().find(r=>r.key===key); if (!row) return;
     if (b.dataset.shopPrices) { openPriceComparison(row); return; }
-    if (b.dataset.shopBuy && row.spool) { pendingPurchase=key; openAdditionalRoll(row.spool); return; }
+    if (b.dataset.shopBuy && row.spool) { pendingPurchase={key,productKey:row.entry?.productKey||row.key}; openAdditionalRoll(row.spool,!!row.plannedOnly); return; }
     if (b.dataset.shopRestore) { ensure(row).hidden=false; persist(); return; }
     if (b.dataset.shopRemove) {
       if (row.automatic) Object.assign(ensure(row),{manual:false,hidden:true,ordered:false});
@@ -138,9 +134,9 @@ window.createInventoryInsights = function (ctx) {
   el('editor').addEventListener('close',()=>{pendingPurchase='';});
   function stockAdded(spool) {
     if (!pendingPurchase) return;
-    const key=pendingPurchase; pendingPurchase='';
-    if (spoolProductKey(spool)!==key) return;
-    const entries=getShopping(), index=entries.findIndex(e=>e.productKey===key);
+    const {key,productKey}=pendingPurchase; pendingPurchase='';
+    if (spoolProductKey(spool)!==productKey) return;
+    const entries=getShopping(), index=entries.findIndex(e=>(e.shoppingKey||e.productKey)===key);
     if (index<0) return;
     const entry=entries[index];
     if (count(entry.packages)>1) { entry.packages=count(entry.packages)-1; entry.manual=true; entry.hidden=false; }

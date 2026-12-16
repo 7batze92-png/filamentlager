@@ -373,5 +373,10 @@ const FilamentCatalog = (() => {
     }
     el('colorInput').addEventListener('input',()=>{applyKnown();renderChoices();});
   }
-  return {preview,init,opened};
+  function choices(brand,type,hardness) {
+    const entry=getCatalog(brand,type,hardness);
+    return Array.isArray(entry?.colors)?{referenceType:entry.referenceType||null,
+      colors:entry.colors.map(({name,hex,gradient})=>({name,hex,gradient}))}:null;
+  }
+  return {preview,init,opened,choices};
 })();
