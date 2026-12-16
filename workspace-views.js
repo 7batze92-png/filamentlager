@@ -149,20 +149,36 @@ window.WorkspaceViews = (() => {
     let mode = 'list';
     try { if (localStorage.getItem('filamentlager-inventory-view') === 'cards') mode = 'cards'; } catch {}
     const seen = new WeakSet();
-    function compactNewCards() {
-      if (mode !== 'list') return;
-      grid.querySelectorAll('.roll-list').forEach(details => {
-        if (!seen.has(details)) { details.open = false; seen.add(details); }
+    function prepareInventoryCards() {
+      grid.querySelectorAll('.card').forEach(card => {
+        const details = card.querySelector('.roll-list');
+        const rolls = [...card.querySelectorAll('.roll-row')];
+        card.classList.toggle('single-roll', rolls.length === 1);
+        if (mode !== 'list' || !details) return;
+        // Einzelne Gebinde zeigen ihre Angaben direkt. Verschlossene weitere
+        // Rollen bleiben in ihrer eigenen Zeile aufklappbar.
+        if (rolls.length === 1) {
+          details.open = true;
+          rolls[0].open = true;
+          const actions = rolls[0].querySelector('.card-actions');
+          const add = card.querySelector(':scope > .card-actions [data-add-roll]');
+          if (actions && add && !actions.querySelector('.inventory-list-add')) {
+            const copy = add.cloneNode(true);
+            copy.classList.add('inventory-list-add');
+            actions.append(copy);
+          }
+        } else if (!seen.has(details)) details.open = true;
+        seen.add(details);
       });
     }
     function select(next) {
       mode = next; panel.dataset.inventoryView = mode;
       bar.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
       try { localStorage.setItem('filamentlager-inventory-view', mode); } catch {}
-      compactNewCards();
+      prepareInventoryCards();
     }
     bar.addEventListener('click', e => { const button = e.target.closest('[data-mode]'); if (button) select(button.dataset.mode); });
-    new MutationObserver(compactNewCards).observe(grid, { childList: true });
+    new MutationObserver(prepareInventoryCards).observe(grid, { childList: true });
     select(mode);
   }
 

@@ -49,23 +49,42 @@
 #spoolSubpanel .type-group .roll-list[open]>summary{margin-bottom:8px}
 #spoolSubpanel .type-group h3{white-space:normal}
 #spoolSubpanel[data-inventory-view="cards"] .type-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-#spoolSubpanel[data-inventory-view="list"] .type-cards{gap:7px}
-#spoolSubpanel[data-inventory-view="list"] .card{display:grid;grid-template-columns:minmax(140px,1.35fr) minmax(100px,1fr) minmax(95px,.75fr) minmax(125px,auto);grid-template-areas:"head color amount actions" "meta color amount actions" "details details details details";align-items:center;gap:3px 12px;padding:11px 12px 10px 15px}
+#spoolSubpanel[data-inventory-view="list"] #grid .type-cards{grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 0 0}
+#spoolSubpanel[data-inventory-view="list"] .card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr);grid-template-areas:"head color amount" "meta color amount" "details details details" "actions actions actions";align-items:center;gap:4px 12px;padding:12px 13px 10px 16px;min-width:0}
 #spoolSubpanel[data-inventory-view="list"] .card-head{grid-area:head;display:block}
-#spoolSubpanel[data-inventory-view="list"] .card-head h2{margin:0;font-size:15px}
+#spoolSubpanel[data-inventory-view="list"] .card-head h2{margin:0;font-size:15px;overflow-wrap:anywhere}
 #spoolSubpanel[data-inventory-view="list"] .card-head .badge{display:inline-block;margin-top:3px;white-space:normal}
 #spoolSubpanel[data-inventory-view="list"] .color-line{grid-area:color;margin:0;overflow-wrap:anywhere}
 #spoolSubpanel[data-inventory-view="list"] .remain{grid-area:amount;font-size:19px}
 #spoolSubpanel[data-inventory-view="list"] .remain small{display:block}
 #spoolSubpanel[data-inventory-view="list"] .card>.record-meta{grid-area:meta;margin:0}
 #spoolSubpanel[data-inventory-view="list"] .card>.roll-list{grid-area:details;margin-top:6px;min-width:0}
-#spoolSubpanel[data-inventory-view="list"] .card>.card-actions{grid-area:actions;margin:0;justify-content:flex-end}
+#spoolSubpanel[data-inventory-view="list"] .card>.card-actions{grid-area:actions;margin:5px 0 0;justify-content:flex-start;flex-wrap:wrap}
 #spoolSubpanel[data-inventory-view="list"] .card>.card-actions button{white-space:normal}
+#spoolSubpanel[data-inventory-view="list"] .roll-list-items{gap:6px}
+#spoolSubpanel[data-inventory-view="list"] .single-roll .roll-list>summary,
+#spoolSubpanel[data-inventory-view="list"] .single-roll .roll-row>summary{display:none}
+#spoolSubpanel[data-inventory-view="list"] .single-roll .roll-row{border:0;padding:0;background:transparent}
+#spoolSubpanel .inventory-list-add{display:none}
+#spoolSubpanel[data-inventory-view="list"] .single-roll .inventory-list-add{display:inline-block}
+#spoolSubpanel[data-inventory-view="list"] .single-roll>.card-actions{display:none}
+#spoolSubpanel[data-inventory-view="list"] .single-roll .details{grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));border:0;margin:0;padding:2px 0;gap:7px 12px}
+#spoolSubpanel[data-inventory-view="list"] .single-roll .detail-label{font-size:11px}
+#spoolSubpanel[data-inventory-view="list"] .single-roll .silica-check{grid-template-columns:minmax(0,1fr) auto auto}
+#spoolSubpanel[data-inventory-view="list"] .single-roll .silica-check .small-btn{grid-column:auto;justify-self:end}
+#spoolSubpanel[data-inventory-view="list"] .card-actions{flex-wrap:wrap}
+#spoolSubpanel[data-inventory-view="list"] .card-actions .small-btn{min-height:29px}
 #settingsPanel .settings-card{margin-bottom:13px}
-@container (max-width:720px){
-  #spoolSubpanel[data-inventory-view="list"] .card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head amount" "color actions" "meta meta" "details details";gap:6px 9px}
+@container (max-width:620px){
+  #spoolSubpanel[data-inventory-view="list"] .card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head amount" "color color" "meta meta" "details details" "actions actions";gap:6px 9px}
   #spoolSubpanel[data-inventory-view="list"] .remain{text-align:right}
-  #spoolSubpanel[data-inventory-view="list"] .card>.card-actions{justify-content:flex-end}
+  #spoolSubpanel[data-inventory-view="list"] .single-roll .silica-check{grid-template-columns:minmax(0,1fr) auto}
+  #spoolSubpanel[data-inventory-view="list"] .single-roll .silica-check .small-btn{grid-column:1/-1;justify-self:start}
+}
+@container (max-width:420px){
+  #spoolSubpanel[data-inventory-view="list"] .single-roll .silica-check{grid-template-columns:minmax(0,1fr)}
+  #spoolSubpanel[data-inventory-view="list"] .single-roll .silica-check .small-btn{grid-column:auto}
+  #spoolSubpanel[data-inventory-view="list"] .card .remain{font-size:17px}
 }
 @media(max-width:600px){
   .workspace-tabs{width:100%}
