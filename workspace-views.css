@@ -1,0 +1,76 @@
+/* Die Arbeitsbereiche behalten die Farben der App und passen sich der Breite an. */
+.workspace-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 17px;padding:4px;background:#141a23;border:1px solid var(--line);border-radius:12px;width:max-content;max-width:100%}
+.workspace-tab{border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);padding:9px 14px;font-weight:650;font-size:13px}
+.workspace-tab:hover{color:var(--text);background:#ffffff08}
+.workspace-tab[aria-selected="true"]{color:var(--accent);border-color:#465d37;background:#a6e45b12}
+.workspace-view[hidden],#addPrinterBtn[hidden],.workspace-more[hidden],.workspace-no-results[hidden],.workspace-view [hidden],#inventoryPanel .record-list>[hidden],#spoolSubpanel [hidden]{display:none!important}
+.workspace-view .planned-section,.workspace-view .projects-section,.workspace-view .maintenance-section{margin:0}
+.workspace-view>.section-title{margin:0 0 9px}
+.workspace-view .maintenance-section>.hint{display:block;margin:0 0 12px;line-height:1.5}
+.workspace-list-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}
+.workspace-search{flex:1 1 190px}
+.workspace-search input,.workspace-list-tools select{width:100%;min-width:0;background:#171c25;color:var(--text);border:1px solid #354153;border-radius:9px;padding:9px 11px;font:inherit;font-size:13px}
+.workspace-list-tools select{width:auto}
+.workspace-count{color:var(--muted);font-size:12px;white-space:nowrap;margin-left:auto}
+.workspace-more{display:block;margin:12px auto 0;padding:8px 13px}
+.workspace-no-results{margin-top:10px}
+.workspace-card-heading,.workspace-print-footer{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.workspace-card-heading h3{margin:0;overflow-wrap:anywhere}
+.workspace-status{font-size:11px;line-height:1.3;font-weight:700;border-radius:7px;padding:4px 7px;border:1px solid currentColor}
+.workspace-status.success{color:#b4ed76;background:#a6e45b13}
+.workspace-status.failed{color:#ff9797;background:#ff777719}
+.workspace-materials{display:grid;gap:5px;margin:10px 0}
+.workspace-material{display:flex;justify-content:space-between;gap:8px;background:#131922;border:1px solid #303b4b;border-radius:8px;padding:6px 8px;font-size:12px;color:#cbd4e2}
+.workspace-material span{min-width:0;overflow-wrap:anywhere}
+.workspace-material b,.workspace-print-footer strong{white-space:nowrap;color:var(--text)}
+.workspace-print-footer{align-items:center;padding-top:9px;border-top:1px solid var(--line);font-size:13px}
+.workspace-cost-detail{margin-top:8px;color:var(--muted);font-size:12px}
+.workspace-cost-detail summary{cursor:pointer;color:var(--blue)}
+.workspace-cost-detail div{margin-top:3px}
+.inventory-view-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 12px;color:var(--muted);font-size:12px}
+.inventory-view-bar>div{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:9px;background:#141a23}
+.inventory-view-bar button{border:1px solid transparent;color:var(--muted);background:transparent;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:650}
+.inventory-view-bar button[aria-pressed="true"]{color:var(--accent);background:#a6e45b12;border-color:#465d37}
+#spoolSubpanel{container-type:inline-size}
+#spoolSubpanel #grid{display:block}
+#spoolSubpanel .type-group{margin-bottom:10px}
+#spoolSubpanel .type-group>summary{display:flex;align-items:center;gap:10px;padding:3px 4px}
+#spoolSubpanel .type-group>summary h3{flex:1}
+#spoolSubpanel .type-group summary::after{content:none}
+#spoolSubpanel .type-group>summary::after{content:"＋";flex:0 0 auto}
+#spoolSubpanel .type-group[open]>summary::after{content:"−"}
+#spoolSubpanel .type-group[open]>summary{margin-bottom:10px}
+#spoolSubpanel .roll-list>summary::after{content:"＋"}
+#spoolSubpanel .roll-list[open]>summary::after{content:"−"}
+#spoolSubpanel .roll-row>summary::after{content:none}
+#spoolSubpanel .roll-row>summary strong::before{content:"＋ ";color:var(--accent)}
+#spoolSubpanel .roll-row[open]>summary strong::before{content:"− "}
+#spoolSubpanel .type-group .roll-list>summary,#spoolSubpanel .type-group .roll-row>summary{margin-bottom:0}
+#spoolSubpanel .type-group .roll-list[open]>summary{margin-bottom:8px}
+#spoolSubpanel .type-group h3{white-space:normal}
+#spoolSubpanel[data-inventory-view="cards"] .type-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+#spoolSubpanel[data-inventory-view="list"] .type-cards{gap:7px}
+#spoolSubpanel[data-inventory-view="list"] .card{display:grid;grid-template-columns:minmax(140px,1.35fr) minmax(100px,1fr) minmax(95px,.75fr) minmax(125px,auto);grid-template-areas:"head color amount actions" "meta color amount actions" "details details details details";align-items:center;gap:3px 12px;padding:11px 12px 10px 15px}
+#spoolSubpanel[data-inventory-view="list"] .card-head{grid-area:head;display:block}
+#spoolSubpanel[data-inventory-view="list"] .card-head h2{margin:0;font-size:15px}
+#spoolSubpanel[data-inventory-view="list"] .card-head .badge{display:inline-block;margin-top:3px;white-space:normal}
+#spoolSubpanel[data-inventory-view="list"] .color-line{grid-area:color;margin:0;overflow-wrap:anywhere}
+#spoolSubpanel[data-inventory-view="list"] .remain{grid-area:amount;font-size:19px}
+#spoolSubpanel[data-inventory-view="list"] .remain small{display:block}
+#spoolSubpanel[data-inventory-view="list"] .card>.record-meta{grid-area:meta;margin:0}
+#spoolSubpanel[data-inventory-view="list"] .card>.roll-list{grid-area:details;margin-top:6px;min-width:0}
+#spoolSubpanel[data-inventory-view="list"] .card>.card-actions{grid-area:actions;margin:0;justify-content:flex-end}
+#spoolSubpanel[data-inventory-view="list"] .card>.card-actions button{white-space:normal}
+#settingsPanel .settings-card{margin-bottom:13px}
+@container (max-width:720px){
+  #spoolSubpanel[data-inventory-view="list"] .card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"head amount" "color actions" "meta meta" "details details";gap:6px 9px}
+  #spoolSubpanel[data-inventory-view="list"] .remain{text-align:right}
+  #spoolSubpanel[data-inventory-view="list"] .card>.card-actions{justify-content:flex-end}
+}
+@media(max-width:600px){
+  .workspace-tabs{width:100%}
+  .workspace-tab{flex:1;padding:8px 6px}
+  .workspace-count{margin-left:0}
+  .workspace-search{flex-basis:100%}
+  #spoolSubpanel .type-group h3{align-items:flex-start;flex-direction:column;gap:2px}
+}

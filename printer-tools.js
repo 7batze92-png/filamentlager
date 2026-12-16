@@ -146,7 +146,7 @@ window.createPrinterTools = function (ctx) {
     dashboard.hidden = !alerts.length;
     dashboard.innerHTML = alerts.length ? '<h3>Wartung am Drucker</h3>' + alerts.map(x =>
       '<div class="maintenance-task-head"><span>' + esc(x.p.brand + ' ' + x.p.model + ' · ' + x.t.name) + '</span>' + badge(x.s) + '</div>'
-    ).join('') + '<button class="small-btn" data-goto="printers">Wartungsplan öffnen</button>' : '';
+    ).join('') + '<button class="small-btn" data-goto="printers" data-workspace-open="printer-maintenance">Wartungsplan öffnen</button>' : '';
   }
   const dialog = '<dialog id="maintenanceDialog"><div class="modal-head"><h2 id="maintenanceTitle">Wartungsaufgabe</h2><p id="maintenanceSubtitle"></p></div>' +
     '<form class="form" id="maintenanceForm"><input type="hidden" id="maintenancePrinter"><input type="hidden" id="maintenanceId">' +

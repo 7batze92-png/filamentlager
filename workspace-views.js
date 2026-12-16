@@ -1,0 +1,203 @@
+// Ansichten und Suche für die Arbeitsbereiche. Die Lagerdaten bleiben unverändert.
+window.WorkspaceViews = (() => {
+  const el = id => document.getElementById(id);
+  const normalize = value => String(value || '').toLocaleLowerCase('de').trim();
+
+  function completedCards(jobs, f) {
+    const groups = new Map();
+    for (const job of jobs) {
+      const key = job.printId || job.id;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(job);
+    }
+    const prints = [...groups.entries()].sort((a, b) =>
+      (b[1][0].date || '').localeCompare(a[1][0].date || '') ||
+      (b[1][0].createdAt || '').localeCompare(a[1][0].createdAt || ''));
+    return prints.map(([id, entries]) => {
+      const job = entries[0], failed = entries.some(j => j.result === 'failed');
+      const materials = entries.map(j => '<div class="workspace-material">' +
+        '<span>' + f.esc(f.jobSpoolLabel(j)) + '</span><b>' +
+        f.amount(f.jobQuantity(j), f.jobUnit(j)) + '</b></div>').join('');
+      const knownCosts = entries.filter(j => j.cost != null && Number.isFinite(Number(j.cost)));
+      const total = knownCosts.reduce((sum, j) => sum + Number(j.cost), 0);
+      const cost = !knownCosts.length ? 'Kosten unbekannt' :
+        f.money(total) + (knownCosts.length < entries.length ? ' · teilweise erfasst' : '');
+      const machine = knownCosts.reduce((sum, j) => sum + (Number(j.machineCost) || 0), 0);
+      const electricity = knownCosts.reduce((sum, j) => sum + (Number(j.electricityCost) || 0), 0);
+      const breakdown = knownCosts.length ? '<details class="workspace-cost-detail"><summary>Kostenaufteilung</summary>' +
+        '<div>Material · ' + f.money(Math.max(0, total - machine - electricity)) + '</div>' +
+        '<div>Maschine · ' + f.money(machine) + '</div><div>Strom · ' + f.money(electricity) + '</div></details>' : '';
+      const project = f.projectLabel(job.projectId);
+      return '<article class="record-card workspace-print-card" data-result="' + (failed ? 'failed' : 'success') + '">' +
+        '<div class="workspace-card-heading"><h3>' + f.esc(job.name || 'Druckauftrag') + '</h3>' +
+        '<span class="workspace-status ' + (failed ? 'failed' : 'success') + '">' +
+        (failed ? 'Fehlgeschlagen' : 'Erfolgreich') + '</span></div>' +
+        '<div class="record-meta">' + f.formatDate(job.date) +
+        (job.printerLabel ? ' · ' + f.esc(job.printerLabel) : '') +
+        (job.durationHours ? ' · ' + f.formatDuration(job.durationHours) : '') +
+        (project ? ' · Projekt ' + f.esc(project) : '') +
+        (job.source === 'gcode' ? ' · ELEGOO G-Code' : '') + '</div>' +
+        '<div class="workspace-materials">' + materials + '</div>' +
+        '<div class="workspace-print-footer"><strong>' + cost + '</strong>' +
+        '<button type="button" class="small-btn" data-edit-job="' + f.esc(id) + '">Bearbeiten</button></div>' + breakdown + '</article>';
+    }).join('');
+  }
+
+  const openViews = new Map();
+  function tabs(panelId, definitions) {
+    const parent = el(panelId);
+    if (!parent || !definitions.every(d => d.nodes.every(Boolean))) return;
+    const nav = document.createElement('div');
+    nav.className = 'workspace-tabs';
+    nav.setAttribute('role', 'tablist');
+    nav.setAttribute('aria-label', panelId === 'printersPanel' ? 'Druckerbereiche' :
+      panelId === 'settingsPanel' ? 'Einstellungsbereiche' : 'Druckaufträge');
+    const panels = [], buttons = [];
+    for (const d of definitions) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'workspace-tab'; button.id = 'view-tab-' + d.key;
+      button.setAttribute('role', 'tab'); button.setAttribute('aria-controls', 'view-panel-' + d.key);
+      button.textContent = d.label;
+      const panel = document.createElement('div');
+      panel.className = 'workspace-view'; panel.id = 'view-panel-' + d.key;
+      panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', button.id);
+      panels.push(panel); buttons.push(button); nav.append(button);
+    }
+    const anchor = definitions[0].nodes[0];
+    parent.insertBefore(nav, anchor);
+    panels.forEach(panel => parent.insertBefore(panel, anchor));
+    definitions.forEach((d, i) => d.nodes.forEach(node => panels[i].append(node)));
+    const activate = index => {
+      buttons.forEach((button, i) => {
+        button.setAttribute('aria-selected', String(i === index));
+        button.tabIndex = i === index ? 0 : -1;
+        panels[i].hidden = i !== index;
+      });
+      if (panelId === 'printersPanel') el('addPrinterBtn').hidden = index !== 0;
+    };
+    buttons.forEach((button, i) => {
+      button.addEventListener('click', () => activate(i));
+      button.addEventListener('keydown', e => {
+        const n = buttons.length;
+        const next = e.key === 'ArrowRight' ? (i + 1) % n :
+          e.key === 'ArrowLeft' ? (i + n - 1) % n :
+          e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+        if (next < 0) return;
+        e.preventDefault(); activate(next); buttons[next].focus();
+      });
+      openViews.set(definitions[i].key, () => activate(i));
+    });
+    activate(0);
+  }
+
+  function listTools(id, placeholder, options = {}) {
+    const list = el(id);
+    if (!list) return;
+    const tools = document.createElement('div');
+    tools.className = 'workspace-list-tools';
+    const label = document.createElement('label');
+    label.className = 'workspace-search';
+    const input = document.createElement('input');
+    input.type = 'search'; input.placeholder = placeholder; input.setAttribute('aria-label', placeholder);
+    label.append(input); tools.append(label);
+    let status;
+    if (options.results) {
+      status = document.createElement('select');
+      status.setAttribute('aria-label', 'Druckergebnis filtern');
+      for (const [value, text] of [['', 'Alle Ergebnisse'], ['success', 'Erfolgreich'], ['failed', 'Fehlgeschlagen']]) {
+        status.add(new Option(text, value));
+      }
+      tools.append(status);
+    }
+    const count = document.createElement('span');
+    count.className = 'workspace-count'; count.setAttribute('aria-live', 'polite'); tools.append(count);
+    const empty = document.createElement('div');
+    empty.className = 'tab-empty workspace-no-results'; empty.textContent = 'Keine passenden Einträge gefunden.'; empty.hidden = true;
+    const more = document.createElement('button');
+    more.type = 'button'; more.className = 'small-btn workspace-more'; more.textContent = 'Weitere anzeigen'; more.hidden = true;
+    list.before(tools); list.after(empty, more);
+    let limit = 12;
+    function update() {
+      const cards = [...list.children].filter(node => !node.matches('.tab-empty, .empty, .shopping-hidden'));
+      const query = normalize(input.value), result = status?.value || '';
+      let matches = 0;
+      for (const card of cards) {
+        const match = (!query || normalize(card.textContent).includes(query)) && (!result || card.dataset.result === result);
+        if (match) matches++;
+        card.hidden = !match || matches > limit;
+      }
+      count.textContent = cards.length ? (query || result ? matches + ' von ' + cards.length : cards.length + ' Einträge') : '';
+      empty.hidden = !cards.length || matches > 0;
+      more.hidden = matches <= limit;
+      more.textContent = 'Weitere anzeigen (' + Math.max(0, matches - limit) + ')';
+    }
+    input.addEventListener('input', () => { limit = 12; update(); });
+    status?.addEventListener('change', () => { limit = 12; update(); });
+    more.addEventListener('click', () => { limit += 12; update(); });
+    new MutationObserver(update).observe(list, { childList: true });
+    update();
+  }
+
+  function inventoryView() {
+    const panel = el('spoolSubpanel'), grid = el('grid');
+    if (!panel || !grid) return;
+    const bar = document.createElement('div');
+    bar.className = 'inventory-view-bar';
+    bar.innerHTML = '<span>Ansicht</span><div role="group" aria-label="Lageransicht">' +
+      '<button type="button" data-mode="list">Liste</button><button type="button" data-mode="cards">Karten</button></div>';
+    grid.before(bar);
+    let mode = 'list';
+    try { if (localStorage.getItem('filamentlager-inventory-view') === 'cards') mode = 'cards'; } catch {}
+    const seen = new WeakSet();
+    function compactNewCards() {
+      if (mode !== 'list') return;
+      grid.querySelectorAll('.roll-list').forEach(details => {
+        if (!seen.has(details)) { details.open = false; seen.add(details); }
+      });
+    }
+    function select(next) {
+      mode = next; panel.dataset.inventoryView = mode;
+      bar.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+      try { localStorage.setItem('filamentlager-inventory-view', mode); } catch {}
+      compactNewCards();
+    }
+    bar.addEventListener('click', e => { const button = e.target.closest('[data-mode]'); if (button) select(button.dataset.mode); });
+    new MutationObserver(compactNewCards).observe(grid, { childList: true });
+    select(mode);
+  }
+
+  function init() {
+    const printers = el('printersPanel'), jobs = el('jobsPanel'), recent = el('recentJobs');
+    if (printers) tabs('printersPanel', [
+      { key: 'printer-profiles', label: 'Druckerprofile', nodes: [el('printerList')] },
+      { key: 'printer-maintenance', label: 'Wartungsplan', nodes: [printers.querySelector('.maintenance-section')] }
+    ]);
+    if (jobs && recent) {
+      recent.previousElementSibling.textContent = 'Erfasste Drucke';
+      tabs('jobsPanel', [
+        { key: 'jobs-planned', label: 'Geplant', nodes: [jobs.querySelector('.planned-section')] },
+        { key: 'jobs-completed', label: 'Erfasst', nodes: [recent.previousElementSibling, recent] },
+        { key: 'jobs-projects', label: 'Projekte', nodes: [jobs.querySelector('.projects-section')] }
+      ]);
+    }
+    const settings = el('settingsPanel'), cards = settings ? [...settings.querySelectorAll(':scope > .settings-card')] : [];
+    if (cards.length === 3) tabs('settingsPanel', [
+      { key: 'settings-backup', label: 'Sicherung', nodes: [cards[0]] },
+      { key: 'settings-rates', label: 'Grenzwerte & Strom', nodes: [cards[1]] },
+      { key: 'settings-slicer', label: 'Slicer', nodes: [cards[2]] }
+    ]);
+    document.addEventListener('click', e => {
+      const target = e.target.closest('[data-workspace-open]');
+      if (target) openViews.get(target.dataset.workspaceOpen)?.();
+    });
+    inventoryView();
+    listTools('dryingList', 'Trocknungen suchen …');
+    listTools('shoppingList', 'Einkäufe suchen …');
+    listTools('printerList', 'Drucker suchen …');
+    listTools('maintenanceList', 'Wartungsplan durchsuchen …');
+    listTools('plannedJobsList', 'Geplante Drucke suchen …');
+    listTools('recentJobs', 'Erfasste Drucke suchen …', { results: true });
+    listTools('projectList', 'Projekte suchen …');
+  }
+  return { init, completedCards };
+})();
