@@ -269,7 +269,9 @@
       title.textContent = conflict.label;
       const select = document.createElement('select');
       select.dataset.group = conflict.id;
-      for (const [value, text] of [['', 'Bitte auswählen'], ['local', 'Stand dieses Geräts'], ['remote', 'GitHub-Stand']]) {
+      const whole = conflict.id === 'empty-stock';
+      for (const [value, text] of [['', 'Bitte auswählen'], ['local', whole ? 'Gesamter Gerätestand' : 'Stand dieses Geräts'],
+        ['remote', whole ? 'Gesamter GitHub-Stand' : 'GitHub-Stand']]) {
         select.add(new Option(text, value));
       }
       label.append(title, select); list.append(label);
@@ -480,7 +482,7 @@
       '<button type="button" class="button" id="syncNow">Jetzt abgleichen</button>' +
       '<button type="button" class="button" id="syncDisconnect">Verbindung entfernen</button>' +
       '<button type="button" class="small-btn" id="syncRecovery" hidden>Stand vor letztem Abgleich sichern</button></div></div>' +
-      '<div id="syncConflict" hidden><p>Beide Geräte haben denselben Bereich geändert. Wähle für jeden Bereich einen Stand. ' +
+      '<div id="syncConflict" hidden><p>Bei widersprüchlichen Änderungen oder einem vollständig leeren Materialbestand bitte den gewünschten Stand auswählen. ' +
       'Beim Materialbestand gehören auch die zugehörigen Druckbuchungen dazu.</p><div id="syncConflictList" class="form"></div>' +
       '<div class="record-actions"><button type="button" class="button primary" id="syncResolve">Auswahl übernehmen</button></div></div>';
     panel.append(card);

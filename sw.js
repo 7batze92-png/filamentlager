@@ -1,4 +1,4 @@
-const CACHE_NAME = 'filamentlager-pwa-v43';
+const CACHE_NAME = 'filamentlager-pwa-v44';
 const APP_FILES = [
   './',
   './index.html',

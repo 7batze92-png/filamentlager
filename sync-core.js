@@ -72,6 +72,17 @@
   }
   function merge(base, local, remote, decisions = {}) {
     if (!valid(local) || !valid(remote) || (base !== null && !valid(base))) throw new Error('Ungültiger Datenstand.');
+    // Ein geleerter Browserspeicher kann auch alle anderen Listen betreffen.
+    // Deshalb bei verschwundenem Lager den gesamten Stand nur nach Auswahl übernehmen.
+    if (Array.isArray(base?.[keys[0]]) && base[keys[0]].length > 0) {
+      const localHasStock = Array.isArray(local[keys[0]]) && local[keys[0]].length > 0;
+      const remoteHasStock = Array.isArray(remote[keys[0]]) && remote[keys[0]].length > 0;
+      if (localHasStock !== remoteHasStock) {
+        if (decisions['empty-stock'] === 'local') return { snapshot: local, conflicts: [] };
+        if (decisions['empty-stock'] === 'remote') return { snapshot: remote, conflicts: [] };
+        return { snapshot: {}, conflicts: [{ id: 'empty-stock', label: 'Materialbestand vollständig leer · gesamten Datenstand wählen' }] };
+      }
+    }
     const result = {}, conflicts = [];
     const groups = [{ id: 'stock', names: keys.slice(0, 2), label: labels[0] },
       ...keys.slice(2).map((key, index) => ({ id: key, names: [key], label: labels[index + 2] }))];
