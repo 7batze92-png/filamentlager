@@ -70,6 +70,17 @@
     }
     return { value: result };
   }
+  function mergeSettings(base, local, remote) {
+    if (!Array.isArray(local.spareParts) || !Array.isArray(remote.spareParts) ||
+      (base.spareParts !== undefined && !Array.isArray(base.spareParts))) return mergeObject(base, local, remote);
+    const parts = mergeArray(base.spareParts || [], local.spareParts, remote.spareParts);
+    if (!parts) return null;
+    const withoutParts = value => {
+      const copy = { ...value }; delete copy.spareParts; return copy;
+    };
+    const other = mergeObject(withoutParts(base), withoutParts(local), withoutParts(remote));
+    return other ? { value: { ...other.value, spareParts: parts.value } } : null;
+  }
   function merge(base, local, remote, decisions = {}) {
     if (!valid(local) || !valid(remote) || (base !== null && !valid(base))) throw new Error('Ungültiger Datenstand.');
     // Ein geleerter Browserspeicher kann auch alle anderen Listen betreffen.
@@ -88,16 +99,17 @@
     if (base && Object.hasOwn(base, keys[11]) && !Object.hasOwn(remote, keys[11])) {
       remote = { ...remote, [keys[11]]: base[keys[11]] };
     }
-    // Ältere App-Versionen kennen Materialprofile nicht. Ein fehlendes Feld
-    // darf vorhandene Profile nicht löschen. Eine leere Liste bleibt eine
-    // ausdrückliche Löschung.
+    // Ältere App-Versionen kennen diese Listen noch nicht. Ein fehlendes Feld
+    // darf sie nicht löschen. Eine leere Liste bleibt eine ausdrückliche Löschung.
     const settingsKey = keys[9], baseSettings = base?.[settingsKey];
-    if (object(baseSettings) && Object.hasOwn(baseSettings, 'printProfiles')) {
-      if (object(local[settingsKey]) && !Object.hasOwn(local[settingsKey], 'printProfiles')) {
-        local = { ...local, [settingsKey]: { ...local[settingsKey], printProfiles: baseSettings.printProfiles } };
-      }
-      if (object(remote[settingsKey]) && !Object.hasOwn(remote[settingsKey], 'printProfiles')) {
-        remote = { ...remote, [settingsKey]: { ...remote[settingsKey], printProfiles: baseSettings.printProfiles } };
+    for (const field of ['printProfiles', 'spareParts']) {
+      if (object(baseSettings) && Object.hasOwn(baseSettings, field)) {
+        if (object(local[settingsKey]) && !Object.hasOwn(local[settingsKey], field)) {
+          local = { ...local, [settingsKey]: { ...local[settingsKey], [field]: baseSettings[field] } };
+        }
+        if (object(remote[settingsKey]) && !Object.hasOwn(remote[settingsKey], field)) {
+          remote = { ...remote, [settingsKey]: { ...remote[settingsKey], [field]: baseSettings[field] } };
+        }
       }
     }
     const result = {}, conflicts = [];
@@ -112,7 +124,7 @@
           const merged = mergeArray(bv || [], lv, rv);
           if (merged) choice = { value: { [key]: merged.value } };
         } else if (object(lv) && object(rv) && (bv === undefined || object(bv))) {
-          const merged = mergeObject(bv || {}, lv, rv);
+          const merged = key === settingsKey ? mergeSettings(bv || {}, lv, rv) : mergeObject(bv || {}, lv, rv);
           if (merged) choice = { value: { [key]: merged.value } };
         }
       }

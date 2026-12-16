@@ -42,6 +42,14 @@ Ein kleiner, lokaler Prototyp zur Verwaltung von 3D-Druck-Filamentrollen.
 Die App enthält Manifest, App-Symbole und einen Service Worker als Grundlage für eine installierbare Web-App. Dafür muss sie über HTTPS oder lokal über `localhost` bereitgestellt werden; ein direktes Öffnen der HTML-Datei (`file://`) reicht nicht. Eine gemeinsame Datenbasis für PC und iPhone ist noch nicht eingerichtet: Der aktuelle Browser-Speicher bleibt je Gerät und Browser getrennt. Vor einem Wechsel in die gehostete Version die Daten im Zielbrowser importieren.
 ## Funktionen
 
+### Ersatzteillager
+
+- Über **Ersatzteile** lassen sich Düsen, Druckplatten, Resin-Folien, Elektronik und Verbrauchsmaterial separat erfassen.
+- Jede Position hat eine Einheit, Bestand, Mindestbestand, optionalen Stückpreis, Hinweise zur Kompatibilität und Notizen.
+- Zugänge und Verbrauch lassen sich buchen. Die App verhindert negative Bestände und markiert Positionen am oder unter dem Mindestbestand.
+- Die Druckermodelle dienen ausschließlich als manuell gepflegte Kompatibilitätshinweise. Die App verbindet sich dafür nicht mit Druckern.
+- Ersatzteile gehören zur Datensicherung und zum optionalen verschlüsselten Abgleich. Bei widersprüchlichen Änderungen an derselben Position ist eine Auswahl nötig.
+
 ### Sicherungsverlauf, Inventur und Etiketten
 
 - **Einstellungen → Sicherung → Sicherungsverlauf** erstellt automatisch lokale Wiederherstellungspunkte bei Änderungen. Bis zu 30 letzte Stände und 7 Tagesstände bleiben erhalten. Ein Stand kann exportiert oder nach Bestätigung wiederhergestellt werden. Vor einer Wiederherstellung wird der aktuelle Stand gesichert. Der Verlauf liegt im jeweiligen Browser und wird nicht auf andere Geräte synchronisiert.

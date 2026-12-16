@@ -1,0 +1,32 @@
+.parts-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.parts-summary>div,.parts-card{border:1px solid var(--line);border-radius:14px;background:var(--panel,#1b222d);padding:16px}
+.parts-summary span,.parts-card small,.parts-note{color:var(--muted)}
+.parts-summary span,.parts-summary strong{display:block}
+.parts-summary strong{font-size:26px;margin-top:5px}
+.parts-filters,.parts-inline,.parts-actions,.parts-card-head,.parts-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.parts-filters{margin:18px 0 12px}
+.parts-filters input[type=search]{flex:2 1 190px}
+.parts-filters select{flex:1 1 150px}
+.parts-check{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}
+.parts-check input{width:auto}
+.parts-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.parts-list>.tab-empty,.parts-list>.parts-error{grid-column:1/-1}
+.parts-card{min-width:0;display:flex;flex-direction:column;gap:12px}
+.parts-card-head{justify-content:space-between;align-items:flex-start}
+.parts-card h3,.parts-note{margin:0;overflow-wrap:anywhere}
+.parts-card h3{margin-top:3px}
+.parts-status{font-size:12px;font-weight:700;padding:4px 8px;border:1px solid #678343;border-radius:20px;color:#c5f28c}
+.parts-low{border-left:4px solid #ffbb62}
+.parts-low .parts-status{border-color:#ffbb62;color:#ffcf87}
+.parts-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.parts-details>div{border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}
+.parts-details small,.parts-details strong{display:block;overflow-wrap:anywhere}
+.parts-details strong{margin-top:3px}
+.parts-actions{margin-top:auto}
+.parts-inline select{flex:1 1 150px;min-width:0}
+.parts-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:20px;padding:4px 8px;font-size:12px}
+.parts-chip-remove{border:0;background:transparent;color:inherit;cursor:pointer;font-size:17px}
+.parts-error{color:#ffb1a5;font-size:13px;margin:0}
+.parts-error:empty{display:none}
+#partForm .parts-error,#partMoveForm .parts-error{grid-column:1/-1}
+@media(max-width:520px){.parts-summary{gap:7px}.parts-summary>div,.parts-card{padding:12px}.parts-details{grid-template-columns:repeat(2,minmax(0,1fr))}}

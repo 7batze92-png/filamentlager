@@ -1,4 +1,4 @@
-const CACHE_NAME = 'filamentlager-pwa-v49';
+const CACHE_NAME = 'filamentlager-pwa-v50';
 const APP_FILES = [
   './',
   './index.html',
@@ -26,6 +26,9 @@ const APP_FILES = [
   './workshop-core.js',
   './workshop-tools.js',
   './workshop-tools.css',
+  './spare-parts-core.js',
+  './spare-parts.js',
+  './spare-parts.css',
   './qrcode-generator.js',
   './qrcode-LICENSE.txt',
   './app.webmanifest',
