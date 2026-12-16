@@ -1,5 +1,23 @@
 # Filamentlager
 
+## Optionaler automatischer Abgleich zwischen Geräten
+
+Die App kann ihren Datenstand verschlüsselt in einem **separaten privaten GitHub-Repository** speichern. GitHub Free erlaubt private Repositories. Für diesen Abgleich werden die normalen GitHub-API-Zugänge genutzt. Es werden keine kostenpflichtigen GitHub-Funktionen benötigt. Die API hat Nutzungsgrenzen.
+
+Der Abgleich erfolgt beim Öffnen, nach gespeicherten Änderungen und regelmäßig, solange die App sichtbar und online ist. Ein geschlossener oder vom iPhone angehaltener Browser führt keinen Abgleich aus. Der PC kann ausgeschaltet sein. Bei widersprüchlichen Änderungen zeigt die App die betroffenen Bereiche zur Auswahl an. Materialbestand und Druckbuchungen werden gemeinsam behandelt.
+
+### Einmalige Einrichtung
+
+1. Zuerst auf beiden Geräten eine Sicherung exportieren. Verwende anschließend auf beiden Geräten dieselbe **HTTPS-Adresse** deiner gehosteten App. Daten aus einer lokal per Doppelklick geöffneten Datei bei Bedarf über die Sicherungsfunktion in die gehostete App importieren.
+2. Auf GitHub ein neues Repository erstellen, zum Beispiel `filamentlager-daten`. **Private** auswählen und zur Initialisierung eine README hinzufügen. Das bestehende öffentliche App-Repository bleibt getrennt.
+3. Unter [GitHub-Zugriffsschlüssel](https://github.com/settings/personal-access-tokens/new) einen **Fine-grained Personal Access Token** erstellen. Nur das private Daten-Repository auswählen. Unter Repository permissions **Contents: Read and write** setzen. Metadaten-Lesezugriff ist automatisch enthalten. Keine weiteren Rechte vergeben. Ein Ablaufdatum wählen und den Schlüssel bei Ablauf erneuern.
+4. In der App unter **Einstellungen / Schnittstellen → Sicherung → Automatischer Abgleich** Repository, Zugriffsschlüssel und eine lange, selbst gewählte Passphrase eintragen. Verbindung prüfen und den ersten Stand hochladen. Der Schlüssel bleibt auf dem Gerät. Teile ihn nicht im Chat.
+5. Auf dem zweiten Gerät dasselbe Repository und dieselbe Passphrase sowie einen gültigen, auf dieses Repository beschränkten Zugriffsschlüssel eintragen. Den gewünschten Anfangsstand wählen. Bei vorhandenen lokalen Daten vorher sichern und die Auswahl sorgfältig prüfen.
+
+Die Passphrase wird zur Verschlüsselung verwendet. Bewahre sie sicher auf, da sie für neue Geräte benötigt wird. Die App speichert auf dem Gerät einen geschützten Schlüssel für den automatischen Abgleich. Wer Zugriff auf das Browserprofil oder auf Schadsoftware im selben Browserkontext hat, kann auf gespeicherte Daten zugreifen. Verwende daher ein geschütztes Gerät und ein geschütztes GitHub-Konto.
+
+GitHub erhält die verschlüsselte Datei sowie Metadaten wie Zeitpunkt und Repository. Frühere verschlüsselte Stände können in der GitHub-Versionshistorie verbleiben. Der Zugriffsschlüssel und die Passphrase gehören nicht in die öffentliche App oder in exportierte Sicherungen. Die App speichert den letzten Stand vor einer lokalen Übernahme als herunterladbare Wiederherstellung. Regelmäßige separate Sicherungen bleiben sinnvoll.
+
 Ein kleiner, lokaler Prototyp zur Verwaltung von 3D-Druck-Filamentrollen.
 
 ## Starten

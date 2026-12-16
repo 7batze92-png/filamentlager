@@ -515,7 +515,7 @@ function allocateEnergy(total,used,quantity,sum,index,count){return index===coun
       $('jobWeight').addEventListener('input',e=>e.target.setCustomValidity(''));$('historySelectAll').addEventListener('change',()=>{$('historyList').querySelectorAll('[data-select-job]').forEach(box=>box.checked=$('historySelectAll').checked);updateHistorySelection()});$('historyList').addEventListener('change',e=>{if(e.target.matches('[data-select-job]'))updateHistorySelection()});$('deleteSelectedJobs').addEventListener('click',()=>deleteHistoryEntries([...$('historyList').querySelectorAll('[data-select-job]:checked')].map(box=>box.dataset.selectJob)));$('deleteAllJobs').addEventListener('click',()=>deleteHistoryEntries(jobs.map(job=>job.id)));$('historyList').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-job]'),undo=e.target.closest('[data-undo]'),del=e.target.closest('[data-delete-job]');if(edit){openCompletedJobEditor(edit.dataset.editJob);return}if(del){deleteHistoryEntries([del.dataset.deleteJob]);return}if(!undo)return;undoPrintEntry(undo.dataset.undo)});
       $('colorInput').addEventListener('input',updateColorPreview);$('swatchInput').addEventListener('input',()=>{$('colorHint').textContent='Vorschau manuell gewählt.';$('colorHint').style.color='var(--muted)'});$('currentWeight').addEventListener('input',e=>e.target.setCustomValidity(''));
       $('grid').addEventListener('click',e=>{const weigh=e.target.closest('[data-weigh]');if(weigh){openWeighDialog(weigh.dataset.weigh);return}const add=e.target.closest('[data-add-roll]');if(add){const spool=spools.find(s=>s.id===add.dataset.addRoll);if(spool)openAdditionalRoll(spool);return}const reset=e.target.closest('[data-reset-drying]');if(reset){const spool=spools.find(s=>s.id===reset.dataset.resetDrying);if(spool){spool.dryingResetAt=localToday();save();showNotice('Trocknung für diese Rolle zurückgesetzt')}return}const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');if(edit){const s=spools.find(x=>x.id===edit.dataset.edit);if(s)openEditor(s)}if(del){const s=spools.find(x=>x.id===del.dataset.delete);if(s&&confirm(`„${s.brand} · ${s.color}“ aus dem Lager entfernen?`)){spools=spools.filter(x=>x.id!==s.id);save();showNotice('Rolle entfernt')}}});
-      $('exportBtn').addEventListener('click',()=>{const exportedAt=new Date().toISOString(),customManufacturers=loadManufacturers().filter(x=>!defaultManufacturers.includes(x)),blob=new Blob([JSON.stringify({app:'Filamentlager',version:10,exportedAt,spools,jobs,plannedJobs,projects,shoppingEntries,priceOffers,dryingEntries,printers,settings,manufacturers:customManufacturers},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='filamentlager-sicherung.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);localStorage.setItem(LAST_BACKUP_KEY,exportedAt);renderSettings();renderBackupReminder();showNotice('Sicherung exportiert')});
+      $('exportBtn').addEventListener('click',()=>{const exportedAt=new Date().toISOString(),customManufacturers=loadManufacturers().filter(x=>!defaultManufacturers.includes(x)),blob=new Blob([JSON.stringify({app:'Filamentlager',version:10,exportedAt,spools,jobs,plannedJobs,projects,shoppingEntries,priceOffers,dryingEntries,printers,settings,manufacturers:customManufacturers,tareProfiles:profiles()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='filamentlager-sicherung.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);localStorage.setItem(LAST_BACKUP_KEY,exportedAt);renderSettings();renderBackupReminder();showNotice('Sicherung exportiert')});
 $('importBtn').addEventListener('click', () => $('importFile').click());
 $('importFile').addEventListener('change', async e => {
   const file = e.target.files?.[0];
@@ -597,6 +597,7 @@ $('importFile').addEventListener('change', async e => {
         [SETTINGS_KEY, settings],
         [MANUFACTURERS_KEY, [...new Set(importedBrands)]]
       ];
+      if (data?.tareProfiles && typeof data.tareProfiles === 'object' && !Array.isArray(data.tareProfiles)) stored.push([PROFILE_KEY, data.tareProfiles]);
       stored.forEach(([key, value]) => localStorage.setItem(key, JSON.stringify(value)));
       renderManufacturers();
       renderSettings();
@@ -621,6 +622,10 @@ $('importFile').addEventListener('change', async e => {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
   </script>
+  <script src="./sync-core.js"></script>
+  <script src="./sync-crypto.js"></script>
+  <script src="./sync-ui.js"></script>
+  <style>#syncCard [hidden],#syncBadge[hidden]{display:none!important}#syncCard{overflow-wrap:anywhere}#syncBadge{max-width:100%;text-align:left}</style>
 </body>
 </html>
 
