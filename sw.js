@@ -1,4 +1,4 @@
-const CACHE_NAME = 'filamentlager-pwa-v47';
+const CACHE_NAME = 'filamentlager-pwa-v48';
 const APP_FILES = [
   './',
   './index.html',
@@ -20,6 +20,9 @@ const APP_FILES = [
   './sync-crypto.js',
   './sync-expiry.js',
   './sync-ui.js',
+  './workbench-core.js',
+  './workbench-ui.js',
+  './workbench.css',
   './workshop-core.js',
   './workshop-tools.js',
   './workshop-tools.css',

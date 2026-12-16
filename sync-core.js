@@ -88,6 +88,18 @@
     if (base && Object.hasOwn(base, keys[11]) && !Object.hasOwn(remote, keys[11])) {
       remote = { ...remote, [keys[11]]: base[keys[11]] };
     }
+    // Ältere App-Versionen kennen Materialprofile nicht. Ein fehlendes Feld
+    // darf vorhandene Profile nicht löschen. Eine leere Liste bleibt eine
+    // ausdrückliche Löschung.
+    const settingsKey = keys[9], baseSettings = base?.[settingsKey];
+    if (object(baseSettings) && Object.hasOwn(baseSettings, 'printProfiles')) {
+      if (object(local[settingsKey]) && !Object.hasOwn(local[settingsKey], 'printProfiles')) {
+        local = { ...local, [settingsKey]: { ...local[settingsKey], printProfiles: baseSettings.printProfiles } };
+      }
+      if (object(remote[settingsKey]) && !Object.hasOwn(remote[settingsKey], 'printProfiles')) {
+        remote = { ...remote, [settingsKey]: { ...remote[settingsKey], printProfiles: baseSettings.printProfiles } };
+      }
+    }
     const result = {}, conflicts = [];
     const groups = [{ id: 'stock', names: [keys[0], keys[1], keys[11]], label: labels[0] },
       ...keys.slice(2, 11).map((key, index) => ({ id: key, names: [key], label: labels[index + 2] }))];

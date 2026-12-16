@@ -24,6 +24,13 @@ Unter **Einstellungen / Schnittstellen → Sicherung → Automatischer Abgleich 
 
 Die App selbst läuft im geschlossenen Browser nicht zuverlässig im Hintergrund. Nach einer Schlüsselerneuerung den alten Kalendertermin löschen und für das neue Ablaufdatum eine neue Datei erstellen. Für eine Erinnerung auf mehreren Geräten kann ein auf diesen Geräten synchronisierter Kalender verwendet werden. Die Datei enthält kein Zugriffstoken und keine Passphrase.
 
+### Schlüsselwechsel, Datenprüfung und Planung
+
+- **Einstellungen / Schnittstellen → Sicherung → Automatischer Abgleich → GitHub-Schlüssel wechseln** prüft den neuen Schlüssel am bisherigen privaten Repository. Die App prüft die Entschlüsselung und das Schreibrecht durch erneutes Speichern derselben verschlüsselten Datei. Bei einem Fehler bleibt die bisherige Verbindung gespeichert. Der Vorgang wird auf jedem Gerät einzeln durchgeführt. Den alten Schlüssel erst löschen, wenn alle Geräte umgestellt sind.
+- **Einstellungen / Schnittstellen → Sicherung → Datenprüfung** prüft lokale Mengen, IDs und Verknüpfungen. Die Prüfung verändert keine Daten. Fehlende Verknüpfungen können auch von absichtlich entfernten Einträgen stammen.
+- **Drucker → Materialprofile** speichert erprobte Einstellungen je Drucker und Material. Für Filament und Resin stehen unterschiedliche Felder zur Verfügung. Die Profile sind persönliche Referenzen und werden mit der Sicherung und dem Abgleich übertragen. Sie ändern keine Slicer- oder Druckereinstellungen.
+- **Materiallager → Einkaufsliste → Verbrauchsprognose** schätzt anhand der letzten 30, 60 oder 90 Tage, wann der frei planbare Bestand den Mindestbestand erreicht. Erfasste Fehldrucke zählen mit. Reservierungen reduzieren die freie Menge. Ohne passende Verbrauchsdaten gibt es keine Schätzung. Die Prognose bestellt nichts und ändert keinen Lagerbestand.
+
 Ein kleiner, lokaler Prototyp zur Verwaltung von 3D-Druck-Filamentrollen.
 
 ## Starten

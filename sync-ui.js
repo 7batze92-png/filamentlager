@@ -63,13 +63,37 @@
       !config.salt || !core.valid(config.baseline) || !record.syncKey) {
       throw new Error('Die gespeicherte Verbindung ist ungültig.');
     }
-    return { config, deviceKey: record.deviceKey, syncKey: record.syncKey };
+    return { config, deviceKey: record.deviceKey, syncKey: record.syncKey,
+      credentialVersion: record.credentialVersion || '' };
   }
-  async function saveVault(value) {
+  async function putVaultRecord(record, expectedVersion) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('vault', 'readwrite'), store = tx.objectStore('vault');
+      const request = store.get('connection');
+      let stale = false;
+      request.onsuccess = () => {
+        const current = request.result;
+        if (expectedVersion === undefined ? !!current :
+          !current || (current.credentialVersion || '') !== expectedVersion) {
+          stale = true; tx.abort(); return;
+        }
+        store.put(record, 'connection');
+      };
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = tx.onabort = () => {
+        db.close();
+        reject(new Error(stale ? 'Die Verbindung wurde in einem anderen Fenster geändert. Bitte die App neu laden.' :
+          'Geräteeinstellungen konnten nicht gespeichert werden.'));
+      };
+    });
+  }
+  async function saveVault(value, expectedVersion = value.credentialVersion) {
     const deviceKey = value.deviceKey || await crypt.deviceKey();
+    const credentialVersion = value.credentialVersion || '';
     const box = await crypt.seal(deviceKey, value.config, deviceContext);
-    await dbAction('put', { deviceKey, syncKey: value.syncKey, box });
-    value.deviceKey = deviceKey;
+    await putVaultRecord({ deviceKey, syncKey: value.syncKey, box, credentialVersion }, expectedVersion);
+    value.deviceKey = deviceKey; value.credentialVersion = credentialVersion;
   }
   function validRepo(repo) {
     return typeof repo === 'string' && /^[a-z\d][a-z\d-]*\/[a-z\d_.-]+$/i.test(repo) &&
@@ -117,7 +141,7 @@
     if (envelope.format !== 'filamentlager-sync' || envelope.version !== 1 || !envelope.salt || !envelope.box) {
       throw new Error('Die GitHub-Datei hat ein unbekanntes Format. Es wird nichts überschrieben.');
     }
-    return { sha: content.sha, envelope };
+    return { sha: content.sha, envelope, encodedContent: content.content.replace(/\s/g, '') };
   }
   async function decryptRemote(remote, key) {
     try {
@@ -201,6 +225,43 @@
       renderExpiry();
     } catch (error) { feedback.textContent = error.message || 'Das Datum konnte nicht gespeichert werden.'; }
     finally { busy = false; }
+  }
+  async function rotateToken() {
+    const feedback = $('syncRotateFeedback'), input = $('syncRotateToken');
+    if (!vault) return;
+    if (busy) { feedback.textContent = 'Der Abgleich läuft gerade. Bitte erneut versuchen.'; return; }
+    const token = input.value.trim(), tokenExpiry = expiryInput('syncRotateExpiry', 'syncRotateNever');
+    if (!token) { feedback.textContent = 'Bitte den neuen GitHub-Schlüssel eintragen.'; return; }
+    if (!tokenExpiry) { feedback.textContent = 'Bitte das Ablaufdatum des neuen Schlüssels angeben.'; return; }
+    if (tokenExpiry !== 'never' && expiry.status(tokenExpiry).kind === 'expired') {
+      feedback.textContent = 'Das Ablaufdatum liegt in der Vergangenheit.'; return;
+    }
+    busy = true;
+    feedback.textContent = 'Neuer Schlüssel wird geprüft …';
+    try {
+      const remote = await readRemote(vault.config.repo, token);
+      if (!remote || remote.envelope.salt !== vault.config.salt) {
+        throw new Error('Der bisherige verschlüsselte GitHub-Stand wurde nicht gefunden. Es wurde nichts übernommen.');
+      }
+      await decryptRemote(remote, vault.syncKey);
+      // Schreibrecht mit exakt derselben verschlüsselten Datei prüfen. Die SHA
+      // verhindert das Überschreiben zwischenzeitlicher Änderungen.
+      const response = await request(vault.config.repo, token, '/contents/' + file, {
+        method: 'PUT', body: JSON.stringify({ message: 'Filamentlager: Schlüsselzugriff prüfen',
+          content: remote.encodedContent, sha: remote.sha })
+      });
+      if (!response.ok) throw httpError(response);
+      const next = { ...vault, credentialVersion: crypto.randomUUID(), config: { ...vault.config, token, tokenExpiry } };
+      await saveVault(next, vault.credentialVersion); vault = next;
+      input.value = ''; $('syncRotateExpiry').value = ''; $('syncRotateNever').checked = false;
+      $('syncRotateExpiry').disabled = false;
+      expiryFormLoaded = false; showExpiryForm(); renderExpiry();
+      feedback.textContent = 'Neuer Schlüssel geprüft und auf diesem Gerät gespeichert. Daten und Passphrase bleiben erhalten.';
+      retryAt = 0; setStatus('Schlüssel gewechselt');
+    } catch (error) {
+      feedback.textContent = (error.message || 'Schlüsselwechsel fehlgeschlagen.') + ' Der bisherige Schlüssel bleibt gespeichert.';
+    } finally { busy = false; }
+    if (!input.value) void sync();
   }
   function exportExpiryCalendar() {
     const feedback = $('syncExpiryFeedback');
@@ -441,12 +502,13 @@
   function downloadRecovery() {
     const data = vault?.config.recovery;
     if (!data || !core.valid(data)) return;
-    const [spools, jobs, plannedJobs, projects, shoppingEntries, priceOffers, dryingEntries, printers, manufacturers, settings, tareProfiles] =
+    const [spools, jobs, plannedJobs, projects, shoppingEntries, priceOffers, dryingEntries, printers, manufacturers, settings, tareProfiles, inventories] =
       core.keys.map(key => data[key]);
     const backup = { app: 'Filamentlager', version: 10, exportedAt: new Date().toISOString(),
       spools: spools || [], jobs: jobs || [], plannedJobs: plannedJobs || [], projects: projects || [],
       shoppingEntries: shoppingEntries || [], priceOffers: priceOffers || [], dryingEntries: dryingEntries || [],
-      printers: printers || [], manufacturers: manufacturers || [], settings: settings || {}, tareProfiles: tareProfiles || {} };
+      printers: printers || [], manufacturers: manufacturers || [], settings: settings || {}, tareProfiles: tareProfiles || {},
+      inventories: inventories || [] };
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a'); link.href = url; link.download = 'filamentlager-vor-abgleich.json'; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
@@ -500,7 +562,16 @@
       '<button type="button" class="button" id="syncExpiryCalendar">Kalenderdatei erstellen</button></div>' +
       '<p class="hint">Der Kalender erinnert 14 Tage vor Ablauf auch bei geschlossener App. ' +
       'Die Datei einmal im Kalender öffnen und den Termin hinzufügen. Bei einem neuen Schlüssel den alten Termin ersetzen.</p>' +
-      '<p id="syncExpiryFeedback" role="status" aria-live="polite"></p></details><div class="record-actions">' +
+      '<p id="syncExpiryFeedback" role="status" aria-live="polite"></p></details>' +
+      '<details id="syncRotateDetails" class="sync-expiry-settings"><summary>GitHub-Schlüssel wechseln</summary>' +
+      '<div class="form" style="padding:0"><div class="field full"><label for="syncRotateToken">Neuer GitHub-Zugriffsschlüssel</label>' +
+      '<input id="syncRotateToken" type="password" autocomplete="off" placeholder="Neuen Schlüssel eintragen"></div>' +
+      expiryFields('syncRotateExpiry', 'syncRotateNever') + '</div>' +
+      '<p class="hint">Prüft Lesen, Entschlüsselung und Schreibrecht mit der unveränderten verschlüsselten Datei. ' +
+      'Die bestehenden Lagerdaten und die Passphrase bleiben erhalten.</p><div class="record-actions">' +
+      '<button type="button" class="button" id="syncRotateSave">Prüfen und übernehmen</button>' +
+      '<button type="button" class="small-btn" id="syncRotateCancel">Abbrechen</button></div>' +
+      '<p id="syncRotateFeedback" role="status" aria-live="polite"></p></details><div class="record-actions">' +
       '<button type="button" class="button" id="syncNow">Jetzt abgleichen</button>' +
       '<button type="button" class="button" id="syncDisconnect">Verbindung entfernen</button>' +
       '<button type="button" class="small-btn" id="syncRecovery" hidden>Stand vor letztem Abgleich sichern</button></div></div>' +
@@ -518,6 +589,14 @@
     }
     $('syncExpirySave').addEventListener('click', saveExpiry);
     $('syncExpiryCalendar').addEventListener('click', exportExpiryCalendar);
+    $('syncRotateNever').addEventListener('change', () => { $('syncRotateExpiry').disabled = $('syncRotateNever').checked; });
+    $('syncRotateSave').addEventListener('click', () => void rotateToken());
+    $('syncRotateCancel').addEventListener('click', () => {
+      if (busy) return;
+      $('syncRotateToken').value = ''; $('syncRotateExpiry').value = ''; $('syncRotateNever').checked = false;
+      $('syncRotateExpiry').disabled = false; $('syncRotateFeedback').textContent = '';
+      $('syncRotateDetails').open = false;
+    });
     $('syncExpiryOpen').addEventListener('click', () => {
       $('tabSettings')?.click(); $('view-tab-settings-backup')?.click();
       const details = card.querySelector('.sync-expiry-settings');

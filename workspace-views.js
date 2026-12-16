@@ -189,9 +189,14 @@ window.WorkspaceViews = (() => {
 
   function init() {
     const printers = el('printersPanel'), jobs = el('jobsPanel'), recent = el('recentJobs');
+    if (printers && !el('materialProfilesPanel')) {
+      const profiles = document.createElement('section');
+      profiles.id = 'materialProfilesPanel'; printers.append(profiles);
+    }
     if (printers) tabs('printersPanel', [
       { key: 'printer-profiles', label: 'Druckerprofile', nodes: [el('printerList')] },
-      { key: 'printer-maintenance', label: 'Wartungsplan', nodes: [printers.querySelector('.maintenance-section')] }
+      { key: 'printer-maintenance', label: 'Wartungsplan', nodes: [printers.querySelector('.maintenance-section')] },
+      { key: 'material-profiles', label: 'Materialprofile', nodes: [el('materialProfilesPanel')] }
     ]);
     if (jobs && recent) {
       recent.previousElementSibling.textContent = 'Erfasste Drucke';
