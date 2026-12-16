@@ -162,6 +162,7 @@ window.FilamentWorkshop = (() => {
     el('workshopAdjust').checked = false;
     el('workshopCheckSilica').checked = false;
     el('workshopSilicaResult').value = 'ok';
+    el('workshopDryingStatus').textContent = '';
     el('workshopMeasure').value = s && unit(s) === 'g' && Number(s.emptyWeight) > 0 ? 'gross' : 'none';
     el('workshopGross').value = ''; el('workshopNet').value = '';
     el('workshopTare').value = s && Number(s.emptyWeight) > 0 ? s.emptyWeight : '';
@@ -380,7 +381,10 @@ window.FilamentWorkshop = (() => {
       '<p id="workshopMeasurement"></p><label class="workshop-check"><input id="workshopAdjust" type="checkbox"> Gemessene Menge als Lagerbestand übernehmen</label>' +
       '<div id="workshopSilicaField"><label class="workshop-check"><input id="workshopCheckSilica" type="checkbox"> Silica-Gel geprüft</label>' +
       '<label id="workshopSilicaOptions">Ergebnis<select id="workshopSilicaResult"><option value="ok">In Ordnung</option>' +
-      '<option value="replaced">Gewechselt / regeneriert</option><option value="issue">Auffällig – Prüfung bleibt fällig</option></select></label></div>' +
+      '<option value="replaced">Gewechselt / regeneriert</option><option value="issue">Auffällig – Prüfung bleibt fällig</option></select></label>' +
+      '<details><summary>Trocknungsbezug</summary><p class="hint">Setzt nur den Bezug für die Prüffrist auf heute. Eine Trocknung mit Temperatur und Dauer kannst du im Trocknungsprotokoll erfassen.</p>' +
+      '<button type="button" class="small-btn" id="workshopResetDrying">Trocknungsbezug auf heute setzen</button>' +
+      '<small id="workshopDryingStatus" role="status"></small></details></div>' +
       '<label>Notiz (optional)<textarea id="workshopInventoryNote" maxlength="1000" rows="2"></textarea></label>' +
       '<div class="workshop-actions"><button type="button" class="button" data-workshop-close="workshopInventoryDialog">Schließen</button>' +
       '<button type="submit" class="button primary" id="workshopInventorySubmit">Prüfung speichern</button></div></form>');
@@ -414,6 +418,12 @@ window.FilamentWorkshop = (() => {
       el(id).addEventListener('input', updateMeasure); el(id).addEventListener('change', updateMeasure);
     }
     el('workshopInventoryForm').onsubmit = saveInventory;
+    el('workshopResetDrying').onclick = () => {
+      if (!inventorySelection || !confirm('Den Trocknungsbezug dieser Rolle auf heute setzen? Dadurch beginnt die Prüffrist erneut.')) return;
+      if (app.resetDryingReference(inventorySelection)) {
+        el('workshopDryingStatus').textContent = 'Trocknungsbezug auf heute gesetzt.';
+      }
+    };
     el('workshopNotesForm').onsubmit = saveNotes;
     el('workshopPhotoFile').onchange = e => void addPhotos([...e.target.files]);
     el('workshopLabelList').onchange = e => {
