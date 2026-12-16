@@ -42,6 +42,10 @@ Ein kleiner, lokaler Prototyp zur Verwaltung von 3D-Druck-Filamentrollen.
 Die App enthält Manifest, App-Symbole und einen Service Worker als Grundlage für eine installierbare Web-App. Dafür muss sie über HTTPS oder lokal über `localhost` bereitgestellt werden; ein direktes Öffnen der HTML-Datei (`file://`) reicht nicht. Eine gemeinsame Datenbasis für PC und iPhone ist noch nicht eingerichtet: Der aktuelle Browser-Speicher bleibt je Gerät und Browser getrennt. Vor einem Wechsel in die gehostete Version die Daten im Zielbrowser importieren.
 ## Funktionen
 
+### G-Code aus geplanten Drucken übernehmen
+
+Wird beim Planen eine G-Code-Datei ausgewählt, speichert die App den Dateinamen und die erkannten, zugeordneten Filamentmengen je Platz. Bei **Als Druckauftrag erfassen** werden diese Angaben automatisch übernommen. Rollen und Mengen lassen sich vor dem Abzug ändern. Über **Andere Datei wählen** können die Daten bei Bedarf ersetzt werden. Die vollständige G-Code-Datei wird nicht gespeichert oder synchronisiert.
+
 ### Ersatzteillager
 
 - Über **Ersatzteile** lassen sich Düsen, Druckplatten, Resin-Folien, Elektronik und Verbrauchsmaterial separat erfassen.
