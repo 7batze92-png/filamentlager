@@ -147,12 +147,12 @@ window.createInventoryInsights = function (ctx) {
     else entries.splice(index,1);
     saveShopping();
   }
-  function renderPrinterStats() {
+  function renderPrinterStats(selectedJobs=getJobs()) {
     const box=el('printerStats'); if (!box) return;
     const groups=new Map(), printers=getPrinters();
     for (const p of printers) groups.set(p.id,{label:[p.brand,p.model].filter(Boolean).join(' '),printer:p,prints:[]});
     const prints=new Map();
-    for (const job of getJobs()) {
+    for (const job of selectedJobs) {
       const key=job.printId||job.id; if (!key) continue;
       if (!prints.has(key)) prints.set(key,[]);
       prints.get(key).push(job);
@@ -186,13 +186,13 @@ window.createInventoryInsights = function (ctx) {
       }
       const metric=(title,value)=>'<div><span>'+title+'</span><strong>'+value+'</strong></div>';
       const costText=(value,missing)=>missing?(value?money(value)+' · unvollständig':'—'):money(value);
-      cards.push('<article class="record-card printer-stat-card"><h3>'+esc(group.label)+'</h3>'+
+      cards.push('<details class="record-card printer-stat-card stats-printer-detail"><summary><span>'+esc(group.label)+'</span><small>'+n+' '+(n===1?'Druck':'Drucke')+' · '+failed+' fehlgeschlagen</small></summary>'+
         '<div class="printer-metrics">'+metric('Drucke',n)+metric('Fehldrucke',failed+(n?' · '+(100*failed/n).toLocaleString('de-DE',{maximumFractionDigits:1})+' %':''))+
         metric('Betriebszeit gesamt',group.printer?formatOperatingHours(operatingHours(group.printer.id)):'—')+
         metric('Erfasste Druckzeit',formatOperatingHours(hours)+(missingTime?' · unvollständig':''))+
         metric('Stromverbrauch',missingEnergy&&!kWh?'—':kWh.toLocaleString('de-DE',{maximumFractionDigits:3})+' kWh'+(missingEnergy?' · unvollständig':''))+
         metric('Gesamtkosten',costText(total,missingCost))+metric('Maschinenkosten',costText(machine,missingMachine))+
-        metric('Stromkosten',costText(electricity,missingElectricity))+'</div></article>');
+        metric('Stromkosten',costText(electricity,missingElectricity))+'</div></details>');
     }
     box.innerHTML=cards.length?cards.join(''):'<div class="tab-empty">Noch keine Drucker oder Druckaufträge erfasst.</div>';
   }
