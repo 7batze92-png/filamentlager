@@ -108,7 +108,7 @@ window.createStatisticsUI = function (ctx) {
     const bar=!d.inconsistent&&d.total>0?'<div class="stats-cost-bar" aria-hidden="true">'+parts.map(([,v,c])=>
       '<span class="'+c+'" style="width:'+Math.min(100,100*v/d.total)+'%"></span>').join('')+'</div>':'';
     return bar+'<div class="stats-cost-list">'+parts.filter((p,i)=>i<3||p[1]>0).map(([label,v,c])=>
-      '<div><span><i class="stats-dot '+c+'"></i>'+label+'</span><strong>'+((c!=='unknown'&&!d.components[c])?'—':money(v))+'</strong></div>').join('')+'</div>'+
+      '<div><span><i class="stats-dot '+c+'"></i>'+label+'</span><strong>'+((c!=='unknown'&&!d.components[c==='energy'?'electricity':c])?'—':money(v))+'</strong></div>').join('')+'</div>'+
       (d.inconsistent?'<p class="stats-note">Einige Kostenanteile übersteigen die erfassten Gesamtkosten.</p>':'')+
       (d.missingCost?'<p class="stats-note">Bei '+d.missingCost+' Materialeinträgen fehlen Gesamtkosten. Die Summe ist unvollständig.</p>':'');
   }
