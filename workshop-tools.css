@@ -1,0 +1,30 @@
+.workshop-toolbar,.workshop-actions{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center}
+.workshop-toolbar{margin:0 0 1rem}
+.workshop-section{margin:1rem 0}
+.workshop-section>p,.workshop-body>p{color:var(--muted,#a9b9c9);line-height:1.5}
+.workshop-row{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;padding:.7rem 0;border-bottom:1px solid var(--line,#344151)}
+.workshop-row small,.workshop-label-choice{display:block;color:var(--muted,#a9b9c9)}
+.workshop-numbers{text-align:right;font-size:.9rem}
+.workshop-warning{color:#ffb36b}
+.workshop-dialog{width:min(540px,calc(100vw - 24px));max-height:90vh;overflow:auto}
+.workshop-body{padding:1.2rem 1.5rem;display:grid;gap:.8rem}
+.workshop-body label:not(.workshop-check){display:grid;gap:.35rem;font-size:.9rem;font-weight:600}
+.workshop-body input:not([type=checkbox]),.workshop-body select,.workshop-body textarea{width:100%;min-width:0}
+.workshop-body textarea{font:inherit;background:var(--panel,#19222d);color:var(--text,#f2f5f8);border:1px solid var(--line,#344151);border-radius:8px;padding:.65rem;resize:vertical}
+.workshop-check,.workshop-label-choice{display:flex!important;align-items:center;gap:.55rem;font-weight:500}
+.workshop-check input,.workshop-label-choice input{width:auto;accent-color:#a6e45b}
+.workshop-dialog [hidden],#workshopReservations[hidden]{display:none!important}
+.workshop-dialog>.workshop-actions{padding:0 1.5rem 1.3rem}
+.workshop-label-list{max-height:42vh;overflow:auto;display:grid;gap:.4rem}
+.workshop-photos{display:flex;gap:.7rem;flex-wrap:wrap}
+.workshop-photos>div{display:grid;gap:.3rem}
+.workshop-photos img,.workshop-thumb{max-width:110px;max-height:90px;object-fit:cover;border-radius:6px;border:1px solid var(--line,#344151)}
+.workshop-print-notes{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;margin:.4rem 0}
+.workshop-print-notes small{color:var(--muted,#a9b9c9);overflow-wrap:anywhere}
+#workshopPrintSheet{display:none}
+@media print{
+  body>*:not(#workshopPrintSheet){display:none!important}
+  #workshopPrintSheet{display:flex!important;flex-wrap:wrap;gap:4mm;color:#000;background:#fff}
+  .workshop-print-label{display:flex;gap:3mm;align-items:center;border:1px solid #222;padding:2mm;width:75mm;min-height:36mm;box-sizing:border-box;break-inside:avoid;font:10pt Arial,sans-serif}
+  .workshop-print-label svg{width:30mm;height:30mm;flex:none}
+}

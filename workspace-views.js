@@ -38,8 +38,13 @@ window.WorkspaceViews = (() => {
         (project ? ' · Projekt ' + f.esc(project) : '') +
         (job.source === 'gcode' ? ' · ELEGOO G-Code' : '') + '</div>' +
         '<div class="workspace-materials">' + materials + '</div>' +
+        (job.needsImprovement || job.notes || job.nextSteps || job.photos?.length ? '<div class="workshop-print-notes">' +
+          (job.needsImprovement ? '<b class="workshop-warning">Verbesserungsbedarf</b>' : '') +
+          (job.notes ? '<small>' + f.esc(job.notes) + '</small>' : '') +
+          (job.photos?.length ? '<small>' + job.photos.length + ' Foto(s)</small>' : '') + '</div>' : '') +
         '<div class="workspace-print-footer"><strong>' + cost + '</strong>' +
-        '<button type="button" class="small-btn" data-edit-job="' + f.esc(id) + '">Bearbeiten</button></div>' + breakdown + '</article>';
+        '<div class="workshop-actions"><button type="button" class="small-btn" data-workshop-print="' + f.esc(id) + '">Notizen / Fotos</button>' +
+        '<button type="button" class="small-btn" data-edit-job="' + f.esc(id) + '">Bearbeiten</button></div></div>' + breakdown + '</article>';
     }).join('');
   }
 

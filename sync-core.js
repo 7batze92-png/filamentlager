@@ -9,11 +9,11 @@
     'filamentlager-v1', 'filamentlager-jobs-v1', 'filamentlager-planned-jobs-v1',
     'filamentlager-projects-v1', 'filamentlager-shopping-v1', 'filamentlager-price-offers-v1',
     'filamentlager-drying-v1', 'filamentlager-printers-v1', 'filamentlager-manufacturers-v1',
-    'filamentlager-settings-v1', 'filamentlager-tare-profiles-v1'
+    'filamentlager-settings-v1', 'filamentlager-tare-profiles-v1', 'filamentlager-inventories-v1'
   ];
-  const labels = ['Materialbestand und erfasste Drucke', 'Materialbestand und erfasste Drucke',
+  const labels = ['Materialbestand, erfasste Drucke und Inventur', 'Materialbestand und erfasste Drucke',
     'Geplante Drucke', 'Projekte', 'Einkaufsliste', 'Preisangebote', 'Trocknungen',
-    'Drucker', 'Hersteller', 'Einstellungen', 'Spulengewichte'];
+    'Drucker', 'Hersteller', 'Einstellungen', 'Spulengewichte', 'Inventurprotokoll'];
   const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
   const canonical = value => {
     if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
@@ -83,9 +83,14 @@
         return { snapshot: {}, conflicts: [{ id: 'empty-stock', label: 'Materialbestand vollständig leer · gesamten Datenstand wählen' }] };
       }
     }
+    // Ältere Clients kennen das Inventurprotokoll noch nicht. Ein fehlendes Feld
+    // darf einen bereits synchronisierten Verlauf nicht löschen.
+    if (base && Object.hasOwn(base, keys[11]) && !Object.hasOwn(remote, keys[11])) {
+      remote = { ...remote, [keys[11]]: base[keys[11]] };
+    }
     const result = {}, conflicts = [];
-    const groups = [{ id: 'stock', names: keys.slice(0, 2), label: labels[0] },
-      ...keys.slice(2).map((key, index) => ({ id: key, names: [key], label: labels[index + 2] }))];
+    const groups = [{ id: 'stock', names: [keys[0], keys[1], keys[11]], label: labels[0] },
+      ...keys.slice(2, 11).map((key, index) => ({ id: key, names: [key], label: labels[index + 2] }))];
     for (const group of groups) {
       const b = pick(base, group.names), l = pick(local, group.names), r = pick(remote, group.names);
       let choice = choose(b, l, r);
