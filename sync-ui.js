@@ -169,6 +169,7 @@
     const banner = $('syncExpiryReminder'), summary = $('syncExpirySummary');
     if (!banner || !summary) return;
     const value = expiry.normalize(vault?.config.tokenExpiry), result = expiry.status(value);
+    if ($('syncExpiryCalendar')) $('syncExpiryCalendar').disabled = !value || value === 'never' || result.kind === 'expired';
     summary.textContent = !vault ? '' : value === 'never' ? 'Kein Ablaufdatum hinterlegt.' :
       value ? 'Ablaufdatum ' + expiry.format(value) : 'Ablaufdatum noch nicht hinterlegt.';
     const visible = !!vault && ['unknown', 'soon', 'expired'].includes(result.kind);
@@ -200,6 +201,24 @@
       renderExpiry();
     } catch (error) { feedback.textContent = error.message || 'Das Datum konnte nicht gespeichert werden.'; }
     finally { busy = false; }
+  }
+  function exportExpiryCalendar() {
+    const feedback = $('syncExpiryFeedback');
+    if (!vault) return;
+    const value = expiryInput('syncExpiryDate', 'syncExpiryNever');
+    if (value !== expiry.normalize(vault.config.tokenExpiry)) {
+      feedback.textContent = 'Bitte das Ablaufdatum zuerst speichern.'; return;
+    }
+    const calendar = expiry.calendarReminder(value);
+    if (!calendar) { feedback.textContent = 'Für dieses Ablaufdatum kann kein Termin erstellt werden.'; return; }
+    try {
+      const url = URL.createObjectURL(new Blob([calendar], { type: 'text/calendar;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url; link.download = 'filamentlager-schluessel-erinnerung.ics';
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      feedback.textContent = 'Kalenderdatei erstellt. Öffne sie und füge den Termin deinem Kalender hinzu.';
+    } catch { feedback.textContent = 'Die Kalenderdatei konnte nicht erstellt werden.'; }
   }
   function setMode() {
     if (!$('syncSetup')) return;
@@ -477,7 +496,10 @@
       '<div id="syncConnected" hidden><p id="syncExpirySummary"></p><details class="sync-expiry-settings">' +
       '<summary>Erinnerung zum Ablaufdatum einstellen</summary><div class="form" style="padding:0">' +
       expiryFields('syncExpiryDate', 'syncExpiryNever') + '</div><div class="record-actions">' +
-      '<button type="button" class="button" id="syncExpirySave">Erinnerung speichern</button></div>' +
+      '<button type="button" class="button" id="syncExpirySave">Erinnerung speichern</button>' +
+      '<button type="button" class="button" id="syncExpiryCalendar">Kalenderdatei erstellen</button></div>' +
+      '<p class="hint">Der Kalender erinnert 14 Tage vor Ablauf auch bei geschlossener App. ' +
+      'Die Datei einmal im Kalender öffnen und den Termin hinzufügen. Bei einem neuen Schlüssel den alten Termin ersetzen.</p>' +
       '<p id="syncExpiryFeedback" role="status" aria-live="polite"></p></details><div class="record-actions">' +
       '<button type="button" class="button" id="syncNow">Jetzt abgleichen</button>' +
       '<button type="button" class="button" id="syncDisconnect">Verbindung entfernen</button>' +
@@ -495,6 +517,7 @@
       $(neverId).addEventListener('change', () => { $(dateId).disabled = $(neverId).checked; });
     }
     $('syncExpirySave').addEventListener('click', saveExpiry);
+    $('syncExpiryCalendar').addEventListener('click', exportExpiryCalendar);
     $('syncExpiryOpen').addEventListener('click', () => {
       $('tabSettings')?.click(); $('view-tab-settings-backup')?.click();
       const details = card.querySelector('.sync-expiry-settings');

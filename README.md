@@ -18,6 +18,12 @@ Die Passphrase wird zur Verschlüsselung verwendet. Bewahre sie sicher auf, da s
 
 GitHub erhält die verschlüsselte Datei sowie Metadaten wie Zeitpunkt und Repository. Frühere verschlüsselte Stände können in der GitHub-Versionshistorie verbleiben. Der Zugriffsschlüssel und die Passphrase gehören nicht in die öffentliche App oder in exportierte Sicherungen. Die App speichert den letzten Stand vor einer lokalen Übernahme als herunterladbare Wiederherstellung. Regelmäßige separate Sicherungen bleiben sinnvoll.
 
+### Erinnerung bei geschlossener App
+
+Unter **Einstellungen / Schnittstellen → Sicherung → Automatischer Abgleich → Erinnerung zum Ablaufdatum einstellen** lässt sich nach dem Speichern des Ablaufdatums eine Kalenderdatei erstellen. Öffne die Datei und füge den Termin deinem Kalender hinzu. Er ist für 14 Tage vor Ablauf um 9 Uhr Ortszeit vorgesehen. Ist dieser Zeitpunkt bereits vorbei, wird ein baldiger Termin erstellt, sofern das Ablaufdatum noch nicht verstrichen ist. Kalenderbenachrichtigungen müssen auf dem Gerät aktiviert sein.
+
+Die App selbst läuft im geschlossenen Browser nicht zuverlässig im Hintergrund. Nach einer Schlüsselerneuerung den alten Kalendertermin löschen und für das neue Ablaufdatum eine neue Datei erstellen. Für eine Erinnerung auf mehreren Geräten kann ein auf diesen Geräten synchronisierter Kalender verwendet werden. Die Datei enthält kein Zugriffstoken und keine Passphrase.
+
 Ein kleiner, lokaler Prototyp zur Verwaltung von 3D-Druck-Filamentrollen.
 
 ## Starten
