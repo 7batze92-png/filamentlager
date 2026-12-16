@@ -35,6 +35,21 @@
 .dashboard-empty{font-size:13px;margin:8px 0}
 #dashboardPanel .dashboard-alerts{margin-top:15px}
 #dashboardPanel{container-type:inline-size}
+#syncExpiryReminder[hidden]{display:none!important}
+#syncExpiryReminder{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  border:1px solid #6faef2;border-left:5px solid #6faef2;border-radius:12px;padding:12px 15px;
+  margin:12px 0;background:#17283b;color:#e5f1ff}
+#syncExpiryReminder[data-tone="soon"]{border-color:#f1bc64;background:#33291a;color:#ffe4ac}
+#syncExpiryReminder[data-tone="expired"]{border-color:#ff8585;background:#3a2027;color:#ffd9d9}
+#syncExpiryReminder p{margin:4px 0 0;font-size:13px;color:inherit}
+#syncExpiryReminder button{color:inherit;border-color:currentColor}
+#syncCard .sync-expiry-checkbox{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}
+#syncCard .sync-expiry-checkbox input{width:auto;min-width:0;margin:0}
+#syncCard .sync-expiry-settings{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px}
+#syncCard .sync-expiry-settings summary{cursor:pointer;color:var(--accent);font-weight:700}
+#syncCard .sync-expiry-settings .form{margin-top:10px}
+#syncCard a{color:#92c9ff;text-decoration:underline;text-underline-offset:2px}
+#syncExpiryFeedback:empty{display:none}
 @container(max-width:680px){#dashboardPanel .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(max-width:440px){#dashboardPanel .dashboard-kpi:last-child{grid-column:1/-1}}
 @media(max-width:750px){.dashboard-distribution{grid-template-columns:minmax(0,1fr)}}

@@ -1,14 +1,14 @@
 // Optionaler, verschlüsselter Abgleich über ein separates privates GitHub-Repository.
 (function () {
   'use strict';
-  const core = window.FilamentSyncCore, crypt = window.FilamentSyncCrypto;
-  if (!core || !crypt) return;
+  const core = window.FilamentSyncCore, crypt = window.FilamentSyncCrypto, expiry = window.FilamentSyncExpiry;
+  if (!core || !crypt || !expiry) return;
   const $ = id => document.getElementById(id);
   const file = 'filamentlager-sync-v1.enc.json';
   const remoteContext = 'filamentlager-sync-v1', deviceContext = 'filamentlager-device-v1';
   const dbName = 'filamentlager-private-sync-v1';
   let vault = null, staged = null, pending = null, busy = false, lastWrite = 0, retryAt = 0;
-  let lastSeen = null, dirtyAt = 0, externalChange = false, status = 'Ausgeschaltet';
+  let lastSeen = null, dirtyAt = 0, externalChange = false, status = 'Ausgeschaltet', expiryFormLoaded = false;
   const dirtyForms = new WeakSet();
   const secure = () => window.isSecureContext && !!window.crypto?.subtle && !!window.indexedDB &&
     (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname));
@@ -98,9 +98,10 @@
     if (response.status === 409 || response.status === 422) return new Error('Der Stand wurde inzwischen geändert oder GitHub hat die Datei abgelehnt. Bitte erneut prüfen.');
     return new Error('GitHub konnte den Vorgang nicht abschließen (HTTP ' + response.status + ').');
   }
-  async function readRemote(repo, token) {
+  async function readRemote(repo, token, onMetadata) {
     const metadata = await request(repo, token, '');
     if (!metadata.ok) throw httpError(metadata);
+    onMetadata?.(metadata);
     const info = await metadata.json();
     if (info.private !== true || info.visibility !== 'private' || info.archived) {
       throw new Error('Bitte ein aktives, privates Repository verwenden. Öffentliche Repositories sind gesperrt.');
@@ -150,16 +151,70 @@
       $('syncBadge').hidden = !vault;
     }
   }
+  function reportedExpiry(response) {
+    return expiry.fromHeader(response.headers.get('GitHub-Authentication-Token-Expiration'));
+  }
+  function expiryInput(dateId, neverId) {
+    return $(neverId).checked ? 'never' : expiry.normalize($(dateId).value);
+  }
+  function showExpiryForm() {
+    if (!vault || expiryFormLoaded || !$('syncExpiryDate')) return;
+    const value = expiry.normalize(vault.config.tokenExpiry);
+    $('syncExpiryDate').value = value === 'never' ? '' : value;
+    $('syncExpiryNever').checked = value === 'never';
+    $('syncExpiryDate').disabled = value === 'never';
+    expiryFormLoaded = true;
+  }
+  function renderExpiry() {
+    const banner = $('syncExpiryReminder'), summary = $('syncExpirySummary');
+    if (!banner || !summary) return;
+    const value = expiry.normalize(vault?.config.tokenExpiry), result = expiry.status(value);
+    summary.textContent = !vault ? '' : value === 'never' ? 'Kein Ablaufdatum hinterlegt.' :
+      value ? 'Ablaufdatum ' + expiry.format(value) : 'Ablaufdatum noch nicht hinterlegt.';
+    const visible = !!vault && ['unknown', 'soon', 'expired'].includes(result.kind);
+    banner.hidden = !visible;
+    if (!visible) return;
+    const title = result.kind === 'unknown' ? 'GitHub-Schlüssel · Ablaufdatum fehlt' :
+      result.kind === 'expired' ? 'GitHub-Schlüssel · Ablaufdatum überschritten' :
+      result.days === 0 ? 'GitHub-Schlüssel läuft heute ab' :
+      'GitHub-Schlüssel läuft in ' + result.days + (result.days === 1 ? ' Tag' : ' Tagen') + ' ab';
+    const detail = result.kind === 'unknown' ? 'Hinterlege das Datum aus deinen GitHub-Einstellungen für eine Erinnerung.' :
+      'Datum ' + expiry.format(value) + ' · Erneuere den Schlüssel in den Einstellungen.';
+    if (banner.dataset.message === title + detail) return;
+    banner.dataset.message = title + detail;
+    $('syncExpiryTitle').textContent = title;
+    $('syncExpiryDetail').textContent = detail;
+    banner.dataset.tone = result.kind;
+  }
+  async function saveExpiry() {
+    const feedback = $('syncExpiryFeedback');
+    if (!vault) return;
+    if (busy) { feedback.textContent = 'Der Abgleich läuft gerade. Bitte gleich erneut speichern.'; return; }
+    const value = expiryInput('syncExpiryDate', 'syncExpiryNever');
+    if (!value) { feedback.textContent = 'Bitte ein gültiges Datum oder „Kein Ablaufdatum“ auswählen.'; return; }
+    busy = true;
+    try {
+      const next = { ...vault, config: { ...vault.config, tokenExpiry: value } };
+      await saveVault(next); vault = next;
+      feedback.textContent = 'Erinnerung auf diesem Gerät gespeichert.';
+      renderExpiry();
+    } catch (error) { feedback.textContent = error.message || 'Das Datum konnte nicht gespeichert werden.'; }
+    finally { busy = false; }
+  }
   function setMode() {
     if (!$('syncSetup')) return;
     $('syncSetup').hidden = !!vault;
     $('syncConnected').hidden = !vault;
     $('syncCheck').hidden = !!staged;
     for (const id of ['syncRepo', 'syncToken', 'syncPass']) $(id).disabled = !!staged;
+    $('syncSetupExpiryNever').disabled = !!staged;
+    $('syncSetupExpiryDate').disabled = !!staged || $('syncSetupExpiryNever').checked;
     $('syncStage').hidden = !staged;
     $('syncConflict').hidden = !pending;
     $('syncRecovery').hidden = !vault?.config.recovery;
     if ($('syncBadge')) $('syncBadge').hidden = !vault;
+    if (!vault) expiryFormLoaded = false;
+    showExpiryForm(); renderExpiry();
   }
   function counts(data) {
     const n = key => Array.isArray(data[key]) ? data[key].length : 0;
@@ -188,12 +243,15 @@
       const repo = $('syncRepo').value.trim(), token = $('syncToken').value.trim(), pass = $('syncPass').value;
       if (!validRepo(repo)) throw new Error('Bitte GitHub-Benutzername/Repository eingeben.');
       if (!token || pass.length < 14) throw new Error('Bitte Zugriffsschlüssel und eine Passphrase mit mindestens 14 Zeichen eingeben.');
+      const enteredExpiry = expiryInput('syncSetupExpiryDate', 'syncSetupExpiryNever');
       setStatus('Verbindung wird geprüft');
-      const remote = await readRemote(repo, token);
+      let detectedExpiry = '';
+      const remote = await readRemote(repo, token, response => { detectedExpiry = reportedExpiry(response); });
       const salt = remote ? remote.envelope.salt : crypt.salt();
       const syncKey = await crypt.derive(pass, salt);
       const remoteData = remote ? await decryptRemote(remote, syncKey) : null;
-      staged = { config: { version: 1, repo, token, salt, baseline: null }, syncKey, remote, remoteData };
+      staged = { config: { version: 1, repo, token, salt, baseline: null,
+        tokenExpiry: enteredExpiry || detectedExpiry }, syncKey, remote, remoteData };
       $('syncPass').value = '';
       setStatus('Verbindung geprüft');
       showStage();
@@ -270,7 +328,8 @@
     busy = true;
     try {
       const local = snapshot(), base = vault.config.baseline;
-      const remote = await readRemote(vault.config.repo, vault.config.token);
+      let detectedExpiry = '';
+      const remote = await readRemote(vault.config.repo, vault.config.token, response => { detectedExpiry = reportedExpiry(response); });
       if (!remote || remote.envelope.salt !== vault.config.salt) {
         throw new Error('Die GitHub-Datei fehlt oder wurde neu eingerichtet. Bitte Verbindung prüfen.');
       }
@@ -304,8 +363,17 @@
         try { apply(target); } catch (error) { document.documentElement.inert = false; throw error; }
       }
       const next = { ...vault, config: { ...vault.config, baseline: target,
+        ...(!expiry.normalize(vault.config.tokenExpiry) && detectedExpiry ? { tokenExpiry: detectedExpiry } : {}),
         ...(changed ? { recovery: local } : {}), lastSync: new Date().toISOString() } };
-      try { await saveVault(next); vault = next; }
+      try {
+        await saveVault(next); vault = next;
+        if (detectedExpiry && !expiryFormLoaded) showExpiryForm();
+        else if (detectedExpiry && !$('syncExpiryDate').value && !$('syncExpiryNever').checked &&
+          expiry.normalize(next.config.tokenExpiry) === detectedExpiry && document.activeElement !== $('syncExpiryDate')) {
+          expiryFormLoaded = false; showExpiryForm();
+        }
+        renderExpiry();
+      }
       finally { if (changed) location.reload(); }
       lastSeen = target; dirtyAt = 0; retryAt = 0;
       setStatus('Synchronisiert');
@@ -363,6 +431,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
   function tick() {
+    renderExpiry();
     if (!vault || document.hidden) return;
     try {
       const current = snapshot();
@@ -372,6 +441,13 @@
       if (externalChange && safeToReload()) { location.reload(); return; }
       if (dirtyAt && Date.now() - dirtyAt >= 10000 && Date.now() >= retryAt) void sync();
     } catch (error) { setStatus(error.message); }
+  }
+  function expiryFields(dateId, neverId) {
+    return '<div class="field full"><label for="' + dateId + '">Ablaufdatum des GitHub-Schlüssels</label>' +
+      '<input type="date" id="' + dateId + '">' +
+      '<label class="sync-expiry-checkbox"><input type="checkbox" id="' + neverId + '"> Kein Ablaufdatum</label>' +
+      '<span class="hint">Datum in den <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">GitHub-Schlüsseleinstellungen</a> nachsehen. ' +
+      'Die Erinnerung wird auf diesem Gerät gespeichert.</span></div>';
   }
   function buildUI() {
     const panel = $('view-panel-settings-backup') || $('settingsPanel');
@@ -388,14 +464,19 @@
       '<input id="syncToken" type="password" autocomplete="off" placeholder="Fine-grained Personal Access Token"></div>' +
       '<div class="field full"><label for="syncPass">Gemeinsame Passphrase</label>' +
       '<input id="syncPass" type="password" autocomplete="new-password" placeholder="Mindestens 14 Zeichen">' +
-      '<span class="hint">Auf beiden Geräten dieselbe Passphrase verwenden. Ohne sie lässt sich ein neuer Zugang nicht wiederherstellen.</span></div></div>' +
+      '<span class="hint">Auf beiden Geräten dieselbe Passphrase verwenden. Ohne sie lässt sich ein neuer Zugang nicht wiederherstellen.</span></div>' +
+      expiryFields('syncSetupExpiryDate', 'syncSetupExpiryNever') + '</div>' +
       '<div class="record-actions"><button type="button" class="button" id="syncCheck">Verbindung prüfen</button></div>' +
       '<div id="syncStage" hidden><p id="syncStageText"></p><div class="record-actions">' +
       '<button type="button" class="button primary" id="syncMergeFirst">Zusammenführen</button>' +
       '<button type="button" class="button" id="syncUseRemote">GitHub-Stand übernehmen</button>' +
       '<button type="button" class="button" id="syncUseLocal">Ersten Stand hochladen</button>' +
       '<button type="button" class="small-btn" id="syncCancelStage">Abbrechen</button></div></div></div>' +
-      '<div id="syncConnected" hidden><div class="record-actions">' +
+      '<div id="syncConnected" hidden><p id="syncExpirySummary"></p><details class="sync-expiry-settings">' +
+      '<summary>Erinnerung zum Ablaufdatum einstellen</summary><div class="form" style="padding:0">' +
+      expiryFields('syncExpiryDate', 'syncExpiryNever') + '</div><div class="record-actions">' +
+      '<button type="button" class="button" id="syncExpirySave">Erinnerung speichern</button></div>' +
+      '<p id="syncExpiryFeedback" role="status" aria-live="polite"></p></details><div class="record-actions">' +
       '<button type="button" class="button" id="syncNow">Jetzt abgleichen</button>' +
       '<button type="button" class="button" id="syncDisconnect">Verbindung entfernen</button>' +
       '<button type="button" class="small-btn" id="syncRecovery" hidden>Stand vor letztem Abgleich sichern</button></div></div>' +
@@ -403,6 +484,22 @@
       'Beim Materialbestand gehören auch die zugehörigen Druckbuchungen dazu.</p><div id="syncConflictList" class="form"></div>' +
       '<div class="record-actions"><button type="button" class="button primary" id="syncResolve">Auswahl übernehmen</button></div></div>';
     panel.append(card);
+    const banner = document.createElement('aside'); banner.id = 'syncExpiryReminder'; banner.hidden = true;
+    banner.setAttribute('aria-label', 'GitHub-Schlüssel-Erinnerung');
+    banner.innerHTML = '<div><strong id="syncExpiryTitle"></strong><p id="syncExpiryDetail"></p></div>' +
+      '<button type="button" class="small-btn" id="syncExpiryOpen">Einstellungen öffnen</button>';
+    $('dashboardPanel')?.querySelector('.panel-heading')?.after(banner);
+    for (const [dateId, neverId] of [['syncSetupExpiryDate', 'syncSetupExpiryNever'], ['syncExpiryDate', 'syncExpiryNever']]) {
+      $(neverId).addEventListener('change', () => { $(dateId).disabled = $(neverId).checked; });
+    }
+    $('syncExpirySave').addEventListener('click', saveExpiry);
+    $('syncExpiryOpen').addEventListener('click', () => {
+      $('tabSettings')?.click(); $('view-tab-settings-backup')?.click();
+      const details = card.querySelector('.sync-expiry-settings');
+      if (details) details.open = true;
+      card.scrollIntoView({ behavior: 'smooth' });
+      $('syncExpiryDate')?.focus({ preventScroll: true });
+    });
     const badge = document.createElement('button'); badge.type = 'button'; badge.id = 'syncBadge';
     badge.className = 'small-btn'; badge.hidden = true;
     document.querySelector('.top')?.append(badge);
