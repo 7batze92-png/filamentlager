@@ -121,3 +121,24 @@ Filament wird in Gramm geführt. Resin kannst du je Gebinde in Gramm oder Millil
 Für ELEGOO wird bei einer 1-kg-Pappspule zunächst 154 g eingesetzt (Herstellerangabe für eine Rapid-PLA+-Spule, ±10 g) und für die ELEGOO-3-kg-Spule 315 g (±10 g). Andere Spulenmodelle können abweichen. Für SUNLU, eSUN und Amazon Basics ist kein bestätigter Leergewicht-Preset hinterlegt; beim ersten Eintrag kannst du den Wert eintragen, und die App merkt ihn für denselben Hersteller und Spulentyp.
 
 Die offiziellen Farbwerte sind lokal in der App hinterlegt, nicht live von den Herstellerseiten geladen. Die SUNLU-Palette stammt aus dem PLA+-2.0-Angebot, die eSUN-Palette aus dem PLA-Pro-Angebot; Farbtöne können sich zwischen Produktserien unterscheiden. Für andere offizielle Farbnamen zeigt die App, wenn möglich, eine Näherungsfarbe oder lässt die Vorschau manuell setzen.
+## Druckbibliothek
+
+Unter „Druckaufträge → Bibliothek“ lassen sich lokale Modelle, Druckdateien und Weblinks verwalten.
+Auf dem PC verbindet „Ordner verbinden“ einen Ordner mit einer `Zuordnung.csv` lesend.
+Die CSV enthält die Spalte `Bibliothek` mit relativen Dateipfaden. Alternativ importiert
+„CSV importieren“ den Katalog ohne lokalen Dateizugriff. Wiederholte Importe ergänzen
+vorhandene Einträge und bewahren bearbeitete Namen, Notizen und Vorschaubilder.
+Die Originaldateien bleiben auf dem PC. Der Ordnerzugriff wird nur im jeweiligen Browser
+gespeichert und kann eine erneute Freigabe erfordern.
+
+Weblinks lassen sich auf dem iPhone direkt einfügen. „Druck planen“ erstellt einen Entwurf
+ohne Bestandsabbuchung. Material und Drucker können später ergänzt werden. Beim Erfassen
+bleibt die Bibliothekszuordnung erhalten. Kleine optionale Vorschaubilder und Metadaten
+nutzen den bestehenden verschlüsselten Abgleich. Der lokale Dateizugriff und die
+Dateipfade werden nicht synchronisiert.
+
+Eine iOS-Kurzbefehls-Aktion kann die Seite mit `#add-print-url=` und dem URL-kodierten
+geteilten Link öffnen. Die App zeigt dann das Formular zum Bestätigen an. Das Teilen-Menü
+erfordert einen separat eingerichteten Kurzbefehl. Die App lädt keine Modelle von
+externen Plattformen automatisch herunter.
+

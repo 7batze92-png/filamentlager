@@ -71,15 +71,16 @@
     return { value: result };
   }
   function mergeSettings(base, local, remote) {
-    if (!Array.isArray(local.spareParts) || !Array.isArray(remote.spareParts) ||
-      (base.spareParts !== undefined && !Array.isArray(base.spareParts))) return mergeObject(base, local, remote);
-    const parts = mergeArray(base.spareParts || [], local.spareParts, remote.spareParts);
-    if (!parts) return null;
-    const withoutParts = value => {
-      const copy = { ...value }; delete copy.spareParts; return copy;
-    };
-    const other = mergeObject(withoutParts(base), withoutParts(local), withoutParts(remote));
-    return other ? { value: { ...other.value, spareParts: parts.value } } : null;
+    const b = { ...base }, l = { ...local }, r = { ...remote }, lists = {};
+    for (const field of ['spareParts', 'printLibrary']) {
+      if (Array.isArray(l[field]) && Array.isArray(r[field]) && (b[field] === undefined || Array.isArray(b[field]))) {
+        const merged = mergeArray(b[field] || [], l[field], r[field]);
+        if (!merged) return null;
+        lists[field] = merged.value; delete b[field]; delete l[field]; delete r[field];
+      }
+    }
+    const other = mergeObject(b, l, r);
+    return other ? { value: { ...other.value, ...lists } } : null;
   }
   function merge(base, local, remote, decisions = {}) {
     if (!valid(local) || !valid(remote) || (base !== null && !valid(base))) throw new Error('Ungültiger Datenstand.');
@@ -102,7 +103,7 @@
     // Ältere App-Versionen kennen diese Listen noch nicht. Ein fehlendes Feld
     // darf sie nicht löschen. Eine leere Liste bleibt eine ausdrückliche Löschung.
     const settingsKey = keys[9], baseSettings = base?.[settingsKey];
-    for (const field of ['printProfiles', 'spareParts']) {
+    for (const field of ['printProfiles', 'spareParts', 'printLibrary']) {
       if (object(baseSettings) && Object.hasOwn(baseSettings, field)) {
         if (object(local[settingsKey]) && !Object.hasOwn(local[settingsKey], field)) {
           local = { ...local, [settingsKey]: { ...local[settingsKey], [field]: baseSettings[field] } };

@@ -203,7 +203,8 @@ window.WorkspaceViews = (() => {
       tabs('jobsPanel', [
         { key: 'jobs-planned', label: 'Geplant', nodes: [jobs.querySelector('.planned-section')] },
         { key: 'jobs-completed', label: 'Erfasst', nodes: [recent.previousElementSibling, recent] },
-        { key: 'jobs-projects', label: 'Projekte', nodes: [jobs.querySelector('.projects-section')] }
+        { key: 'jobs-projects', label: 'Projekte', nodes: [jobs.querySelector('.projects-section')] },
+        { key: 'jobs-library', label: 'Bibliothek', nodes: [el('printLibraryPanel')] }
       ]);
     }
     const settings = el('settingsPanel'), cards = settings ? [...settings.querySelectorAll(':scope > .settings-card')] : [];
