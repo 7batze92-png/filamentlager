@@ -1,0 +1,17 @@
+#spoolSubpanel .roll-overview { min-width: 0; }
+#spoolSubpanel .roll-overview > .roll-list-items { gap: 8px; }
+.sealed-roll-group { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #141d28; min-width: 0; }
+.sealed-roll-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sealed-roll-head > div { display: grid; gap: 3px; }
+.sealed-roll-head strong { font-size: 13px; }
+.sealed-roll-head span, .sealed-next { font-size: 11px; color: var(--muted); }
+.sealed-next { margin-top: 5px; }
+.open-sealed-btn { color: var(--accent) !important; border-color: #63883c !important; }
+.sealed-roll-details { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 7px; }
+.sealed-roll-details > summary { cursor: pointer; color: var(--accent); font-size: 11px; font-weight: 650; }
+.sealed-roll-details[open] > summary { margin-bottom: 8px; }
+#rollBatchField[hidden] { display: none; }
+@media (max-width: 480px) {
+  .sealed-roll-group { padding: 9px; }
+  .sealed-roll-head { align-items: flex-start; }
+}

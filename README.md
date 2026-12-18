@@ -142,3 +142,15 @@ geteilten Link öffnen. Die App zeigt dann das Formular zum Bestätigen an. Das 
 erfordert einen separat eingerichteten Kurzbefehl. Die App lädt keine Modelle von
 externen Plattformen automatisch herunter.
 
+## Mehrere Rollen je Material
+
+Volle, verschlossene Rollen derselben Materialkarte erscheinen zusammen mit Anzahl
+und Gesamtgewicht. Unter „Einzeln anzeigen“ bleiben ihre Kaufdaten und Eigenschaften
+erreichbar. „Rolle öffnen“ setzt für die nächste verschlossene Rolle das heutige
+Anbruchdatum. Die Materialmenge bleibt unverändert. Unklare Altbestände erscheinen
+einzeln zur Prüfung.
+
+Beim Hinzufügen können mehrere identische, volle und verschlossene Rollen auf einmal
+angelegt werden. Jede Rolle behält ihre eigene Kennung und ihre eigenen Daten.
+Bei Druckaufträgen werden angebrochene Rollen desselben Materials zuerst angeboten.
+

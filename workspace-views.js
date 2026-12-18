@@ -158,10 +158,11 @@ window.WorkspaceViews = (() => {
       grid.querySelectorAll('.card').forEach(card => {
         const details = card.querySelector('.roll-list');
         const rolls = [...card.querySelectorAll('.roll-row')];
-        card.classList.toggle('single-roll', rolls.length === 1);
+        card.classList.toggle('single-roll', rolls.length === 1 && !card.querySelector('.sealed-roll-group'));
         if (mode !== 'list' || !details) return;
         // Einzelne Gebinde zeigen ihre Angaben direkt. Verschlossene weitere
         // Rollen bleiben in ihrer eigenen Zeile aufklappbar.
+        if (details.classList.contains('roll-overview') && card.querySelector('.sealed-roll-group')) return;
         if (rolls.length === 1) {
           details.open = true;
           rolls[0].open = true;

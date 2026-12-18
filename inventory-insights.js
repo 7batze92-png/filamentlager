@@ -132,14 +132,14 @@ window.createInventoryInsights = function (ctx) {
     }
   });
   el('editor').addEventListener('close',()=>{pendingPurchase='';});
-  function stockAdded(spool) {
+  function stockAdded(spool, quantity=1) {
     if (!pendingPurchase) return;
     const {key,productKey}=pendingPurchase; pendingPurchase='';
     if (spoolProductKey(spool)!==productKey) return;
     const entries=getShopping(), index=entries.findIndex(e=>(e.shoppingKey||e.productKey)===key);
     if (index<0) return;
     const entry=entries[index];
-    if (count(entry.packages)>1) { entry.packages=count(entry.packages)-1; entry.manual=true; entry.hidden=false; }
+    if (count(entry.packages)>quantity) { entry.packages=count(entry.packages)-quantity; entry.manual=true; entry.hidden=false; }
     else entries.splice(index,1);
     saveShopping();
   }
