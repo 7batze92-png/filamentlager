@@ -175,3 +175,25 @@ Beim Hinzufügen können mehrere identische, volle und verschlossene Rollen auf 
 angelegt werden. Jede Rolle behält ihre eigene Kennung und ihre eigenen Daten.
 Bei Druckaufträgen werden angebrochene Rollen desselben Materials zuerst angeboten.
 
+## Projekt-Stückliste
+
+Unter „Druckaufträge → Projekte → Stückliste“ lassen sich Schrauben, Elektronik und
+andere Teile frei erfassen. Optional kann ein vorhandenes Ersatzteil verknüpft werden.
+Die Verfügbarkeit wird je Projekt geprüft. Die Stückliste bucht keine Lagerbestände ab.
+Geplante und erfasste Teilekosten können in die Projektkosten und das Budget einfließen.
+Dieselben Kosten bitte nur einmal erfassen, entweder in der Stückliste oder unter
+„Zusatzkosten“. Die Stückliste erscheint auch im Projektbericht.
+
+## Wartungskalender
+
+„Kalender exportieren“ im Dashboard, Trocknungsprotokoll oder Wartungsplan erstellt
+eine .ics-Datei für den gewählten Zeitraum. Silica-Prüfungen richten sich nach den
+gespeicherten Prüfdaten. Wartungstermine verwenden die eingetragenen Tagesintervalle.
+Erreichte Stundenintervalle erscheinen für heute. Zukünftige Stundenintervalle
+lassen sich ohne weitere Druckzeiten nicht datieren.
+
+Die Datei kann in einen Kalender importiert werden. Termine sind für 9 Uhr Ortszeit
+vorgesehen. Bei bereits fälligen Terminen wird eine Uhrzeit kurz nach dem Export
+verwendet, falls 9 Uhr bereits vorbei ist. Die Kalenderdatei wird nicht automatisch
+aktualisiert. Wiederholte Importe können doppelte Termine erzeugen.
+

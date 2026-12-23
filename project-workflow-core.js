@@ -15,7 +15,9 @@
   const lineCents = line => Math.round(nonnegative(line?.quantity) * cents(line?.unitCost));
   function costs(project) {
     let actual = 0, planned = 0;
-    for (const line of Array.isArray(project?.extraCosts) ? project.extraCosts : []) {
+    const extras = Array.isArray(project?.extraCosts) ? project.extraCosts : [];
+    const parts = Array.isArray(project?.billOfMaterials) ? project.billOfMaterials.filter(line => line && line.includeCost !== false) : [];
+    for (const line of [...extras, ...parts]) {
       if (!line || typeof line !== 'object') continue;
       if (line.status === 'planned') planned += lineCents(line);
       else if (line.status === 'actual') actual += lineCents(line);

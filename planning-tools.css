@@ -1,0 +1,33 @@
+.bom-dialog,.calendar-dialog{width:min(560px,calc(100% - 24px));max-height:90vh;max-height:90dvh;overflow-y:auto}
+.bom-body,.calendar-body{padding:18px 24px 4px}
+.bom-body .hint,.calendar-body .hint{margin:0 0 12px;line-height:1.55}
+.bom-dialog .form{padding-top:12px}
+.bom-dialog .form h3{margin:0;font-size:16px}
+.bom-dialog>.modal-actions,.calendar-dialog>.modal-actions{padding:0 24px 20px}
+.bom-list,.calendar-preview{display:grid;gap:8px}
+.bom-row,.calendar-preview-row{border:1px solid var(--line);border-radius:11px;background:#151b24;padding:10px 12px;overflow-wrap:anywhere}
+.bom-row-head,.bom-row-actions,.calendar-preview-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bom-row-actions{justify-content:flex-start;margin-top:8px}
+.bom-state{border:1px solid #576477;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:700}
+.bom-state.available{color:#b6ed87;border-color:#587d3c}
+.bom-state.missing,.bom-error{color:#ffb6a4}
+.bom-state.missing{border-color:#b96250}
+.bom-state.unknown{color:#c3d1e4}
+.bom-check,.calendar-options label{display:flex;align-items:center;gap:8px}
+.bom-dialog .field input[type=checkbox],.calendar-options input{width:auto;accent-color:var(--accent);flex:none}
+.bom-error:empty{display:none}
+.calendar-options{display:flex;gap:10px 20px;flex-wrap:wrap;margin-bottom:14px}
+.calendar-options label{font-size:14px}
+.calendar-range{display:grid;gap:5px;margin-bottom:16px;font-size:13px;color:var(--muted)}
+.calendar-range select{width:100%;padding:9px}
+.calendar-body h3{margin:8px 0 4px;font-size:16px}
+#calendarCount{color:var(--muted);font-size:12px;margin:0 0 8px}
+.calendar-preview{margin-bottom:14px;max-height:220px;overflow:auto}
+.calendar-preview-row{font-size:13px}
+.calendar-preview-row strong{font-size:11px;color:var(--muted)}
+.maintenance-section>.calendar-open{margin:0 0 12px}
+@media(max-width:600px){
+  .bom-body,.calendar-body{padding:14px 16px 3px}
+  .bom-dialog>.modal-actions,.calendar-dialog>.modal-actions{padding:0 16px 16px;flex-wrap:wrap}
+  .calendar-preview-row{align-items:flex-start;flex-direction:column}
+}

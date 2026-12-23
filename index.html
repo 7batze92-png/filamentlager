@@ -324,6 +324,8 @@
   <script src="./filament-catalog.js"></script>
   <script src="./printer-tools.js"></script>
   <script src="./project-workflow-core.js"></script>
+  <script src="./project-bom-core.js"></script>
+  <script src="./project-bom.js"></script>
   <script src="./project-report.js"></script>
   <script src="./project-tools.js"></script>
   <script src="./manufacturer-prices.js"></script>
@@ -833,7 +835,7 @@ $('importFile').addEventListener('change', async e => {
   } finally {
     e.target.value = '';
   }
-});printerTools=window.createPrinterTools({getPrinters:()=>printers,getJobs:()=>jobs,getSettings:()=>settings,savePrinters,esc,money,localToday,formatDate,showNotice});applyPowerDefaults();initPowerControls();printerTools.render();projectTools=window.createProjectTools({getProjects:()=>projects,getJobs:()=>jobs,getPlans:()=>plannedJobs,getSpools:()=>spools,getPrinters:()=>printers,saveProjects,saveLinks:()=>{saveJobs();savePlannedJobs()},openPlanEditor,openJobEditor,openCompletedJobEditor,repeatPrint,fillJobProject:id=>projectTools.fillSelect('jobProject',id),fillPlanProject:id=>projectTools.fillSelect('planProject',id),printerTools,costPerUnit,unitOf,isResin,jobQuantity,jobUnit,jobSpoolLabel,machineCostFor,esc,money,amount,formatDate,formatDuration,showNotice});statisticsTools=window.createStatisticsUI({getJobs:()=>jobs,jobType,jobUnit,jobQuantity,jobSpoolLabel,amount,money,esc,localToday,renderPrinters:selected=>insightsTools?.renderPrinterStats(selected)});manufacturerPrices=window.createManufacturerPrices(()=>insightsTools?.renderShopping());insightsTools=window.createInventoryInsights({getSpools:()=>spools,getJobs:()=>jobs,getPrinters:()=>printers,getShopping:()=>shoppingEntries,saveShopping,spoolProductKey,stockThreshold,remaining,unitOf,isResin,materialName,amount,esc,money,formatOperatingHours:printerTools.formatOperatingHours,operatingHours:printerTools.operatingHours,openAdditionalRoll,openPriceComparison:row=>priceTools.open(row),getBestPrices:(key,unit)=>priceTools?.summary(key,unit)||[],getManufacturerPrice:spool=>manufacturerPrices.lookup(spool),
+});printerTools=window.createPrinterTools({getPrinters:()=>printers,getJobs:()=>jobs,getSettings:()=>settings,savePrinters,esc,money,localToday,formatDate,showNotice});applyPowerDefaults();initPowerControls();printerTools.render();projectTools=window.createProjectTools({getProjects:()=>projects,getJobs:()=>jobs,getPlans:()=>plannedJobs,getSpools:()=>spools,getPrinters:()=>printers,getParts:()=>settings.spareParts||[],saveProjects,saveLinks:()=>{saveJobs();savePlannedJobs()},openPlanEditor,openJobEditor,openCompletedJobEditor,repeatPrint,fillJobProject:id=>projectTools.fillSelect('jobProject',id),fillPlanProject:id=>projectTools.fillSelect('planProject',id),printerTools,costPerUnit,unitOf,isResin,jobQuantity,jobUnit,jobSpoolLabel,machineCostFor,esc,money,amount,formatDate,formatDuration,showNotice});statisticsTools=window.createStatisticsUI({getJobs:()=>jobs,jobType,jobUnit,jobQuantity,jobSpoolLabel,amount,money,esc,localToday,renderPrinters:selected=>insightsTools?.renderPrinterStats(selected)});manufacturerPrices=window.createManufacturerPrices(()=>insightsTools?.renderShopping());insightsTools=window.createInventoryInsights({getSpools:()=>spools,getJobs:()=>jobs,getPrinters:()=>printers,getShopping:()=>shoppingEntries,saveShopping,spoolProductKey,stockThreshold,remaining,unitOf,isResin,materialName,amount,esc,money,formatOperatingHours:printerTools.formatOperatingHours,operatingHours:printerTools.operatingHours,openAdditionalRoll,openPriceComparison:row=>priceTools.open(row),getBestPrices:(key,unit)=>priceTools?.summary(key,unit)||[],getManufacturerPrice:spool=>manufacturerPrices.lookup(spool),
   getManufacturers:loadManufacturers,getMaterialTypes:(brand,kind)=>{const types=productTypes[String(brand).trim().toLowerCase()];return kind==='resin'?resinTypes:Array.isArray(types)?types:genericTypes},
   getColorChoices:(brand,type,hardness)=>FilamentCatalog.choices(brand,type,hardness),showNotice});priceTools=window.createPriceComparison({getOffers:()=>priceOffers,saveOffers:savePriceOffers,onChange:()=>insightsTools?.renderShopping(),esc,money,formatDate,showNotice});statisticsTools.render();manufacturerPrices.refresh();FilamentCatalog.init({getBrand:selectedBrand,getType:()=> $('typeInput').value==='__other'?$('customType').value:$('typeInput').value,getSpools:()=>spools,updatePreview:updateColorPreview,applyTare});renderManufacturers();renderSettings();updateTypeOptions('');backfillJobCosts();renderJobsPanel();render();
       function resetDryingReference(id){
@@ -877,6 +879,11 @@ $('importFile').addEventListener('change', async e => {
         productLabel:s=>s.brand+' · '+materialName(s)+' · '+(s.color||'Ohne Farbe')+(isResin(s)?' · Resin':''),
         historyLabel:s=>s.brand+' · '+materialName(s)+' · '+(s.color||'Ohne Farbe'),
         today:localToday,amount,showNotice
+      };
+      window.FilamentCalendarBridge={
+        state:()=>({spools,printers,settings}),today:localToday,lastDrying:lastDryingDate,isResin,
+        label:s=>[s.brand,materialName(s),s.color||'Ohne Farbe'].filter(Boolean).join(' · '),
+        hours:id=>printerTools.operatingHours(id),notice:showNotice
       };
       window.FilamentQuickBridge={
         state:()=>({spools,jobs,plans:plannedJobs,projects,printers,settings}),
@@ -945,6 +952,10 @@ $('importFile').addEventListener('change', async e => {
   <link rel="stylesheet" href="./quick-tools.css">
   <link rel="stylesheet" href="./workspace-polish.css">
   <script src="./quick-tools.js"></script>
+  <link rel="stylesheet" href="./planning-tools.css">
+  <script src="./calendar-core.js"></script>
+  <script src="./calendar-tools.js"></script>
+  <script>FilamentCalendarTools.init(FilamentCalendarBridge);</script>
 </body>
 </html>
 

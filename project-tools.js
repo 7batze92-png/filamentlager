@@ -1,6 +1,6 @@
 // Projekte verbinden Pläne und erfasste Drucke. Bestände bleiben bei den einzelnen Drucken.
 window.createProjectTools = function (ctx) {
-  const { getProjects, getJobs, getPlans, getSpools, getPrinters, saveProjects, saveLinks,
+  const { getProjects, getJobs, getPlans, getSpools, getPrinters, getParts, saveProjects, saveLinks,
     openPlanEditor, openJobEditor, openCompletedJobEditor, repeatPrint, fillJobProject, fillPlanProject,
     printerTools, costPerUnit, unitOf, isResin, jobQuantity, jobUnit, jobSpoolLabel,
     machineCostFor, esc, money, amount, formatDate, formatDuration, showNotice } = ctx;
@@ -11,6 +11,8 @@ window.createProjectTools = function (ctx) {
   const uid = () => crypto.randomUUID();
   const expanded = new Set();
   const flow = window.FilamentProjectWorkflow;
+  const bom = window.FilamentProjectBom?.init({ getProjects,
+    getParts: () => getParts?.() || [], saveProjects, money, showNotice });
   let projectView = 'active';
   const isCompleted = p => p?.status === 'completed';
   function today() {
@@ -92,7 +94,7 @@ window.createProjectTools = function (ctx) {
       const sum = (rows, key) => rows.reduce((n,r) => n + number(r[key]),0);
       const actualCost = sum(actual,'total'), plannedCost = sum(estimates,'total');
       const finance = flow.budget(p, actualCost, plannedCost);
-      const incomplete = actual.some(x=>x.incomplete) || estimates.some(x=>x.incomplete);
+      const incomplete = actual.some(x=>x.incomplete) || estimates.some(x=>x.incomplete) || Boolean(window.FilamentBomCore?.incomplete(p));
       const used = new Map(), expected = new Map();
       function add(map, label, unit, quantity) {
         const key = String(label || 'Unbekannt') + '|' + unit;
@@ -128,6 +130,7 @@ window.createProjectTools = function (ctx) {
         (finance.limit===null?'':'<div class="project-budget '+(finance.remaining<0?'project-over-budget':'')+'"><strong>Budget '+money(finance.limit)+'</strong><span>'+
           (finance.remaining<0?money(-finance.remaining)+' über Budget':money(finance.remaining)+' nach Planung verfügbar')+'</span></div>')+
         '<div class="record-meta">Druckzeit: '+formatDuration(hours)+' erfasst · '+formatDuration(planHours)+' geplant</div>'+
+        (bom?.summary(p) ? '<div class="record-meta">Stückliste · '+esc(bom.summary(p))+'</div>' : '')+
         '<details class="project-details" data-project-details="'+esc(p.id)+'" '+(expanded.has(p.id)?'open':'')+'><summary>Aufträge und Auswertung</summary>'+
         (rows || '<p class="hint">Noch keine Drucke zugeordnet.</p>')+
         '<div class="record-meta">Erfasst: '+money(sum(actual,'material'))+' Material · '+money(sum(actual,'machine'))+' Maschine · '+money(sum(actual,'electricity'))+' Strom</div>'+
@@ -137,6 +140,7 @@ window.createProjectTools = function (ctx) {
         '<div class="project-actions">'+(isCompleted(p) ? '<button type="button" class="small-btn" data-project-reopen="'+esc(p.id)+'">Wieder öffnen</button>' :
         '<button type="button" class="small-btn project-action-main" data-project-plan="'+esc(p.id)+'">＋ Druck planen</button>'+
         '<button type="button" class="small-btn" data-project-job="'+esc(p.id)+'">Druck erfassen</button>')+
+        '<button type="button" class="small-btn" data-project-bom="'+esc(p.id)+'">Stückliste</button>'+
         '<button type="button" class="small-btn" data-project-costs="'+esc(p.id)+'">Zusatzkosten</button>'+
         '<details class="project-more"><summary>Weitere Aktionen</summary><div class="project-more-actions">'+
         (!isCompleted(p) ? '<button type="button" class="small-btn" data-project-assign="'+esc(p.id)+'">Drucke zuordnen</button>'+
@@ -250,6 +254,7 @@ window.createProjectTools = function (ctx) {
     const b=e.target.closest('button'); if (!b) return;
     const menu=b.closest('.project-more'); if(menu) { menu.open=false; menu.querySelector('summary')?.focus({preventScroll:true}); }
     if (b.dataset.projectView) { projectView=b.dataset.projectView; render(); return; }
+    if (b.dataset.projectBom) { bom?.open(b.dataset.projectBom); return; }
     if (b.dataset.projectRepeat) { repeatPrint?.(b.dataset.projectRepeat); return; }
     const id=b.dataset.projectEdit || b.dataset.projectDelete || b.dataset.projectAssign || b.dataset.projectPlan || b.dataset.projectJob || b.dataset.projectComplete || b.dataset.projectReopen || b.dataset.projectCosts || b.dataset.projectReport;
     if (b.dataset.projectOpen) {

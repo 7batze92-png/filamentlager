@@ -1,4 +1,4 @@
-const CACHE_NAME = 'filamentlager-pwa-v57';
+const CACHE_NAME = 'filamentlager-pwa-v58';
 const APP_FILES = [
   './',
   './index.html',
@@ -6,6 +6,11 @@ const APP_FILES = [
   './printer-tools.js',
   './project-tools.js',
   './project-workflow-core.js',
+  './project-bom-core.js',
+  './project-bom.js',
+  './calendar-core.js',
+  './calendar-tools.js',
+  './planning-tools.css',
   './project-report.js',
   './manufacturer-prices.js',
   './manufacturer-price-tools.js',

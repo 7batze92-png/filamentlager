@@ -31,6 +31,10 @@ window.FilamentProjectReport = (() => {
       line('Geschätzte Druckkosten', money(estimates[i].total) + (estimates[i].incomplete ? ' · unvollständig' : '')) + '</section>').join('');
     const extras = extraCosts.filter(c => c && ['actual','planned'].includes(c.status)).map(c => line(c.label + ' · ' + (c.status === 'planned' ? 'Geplant' : 'Erfasst'),
       money(FilamentProjectWorkflow.lineCents(c)/100))).join('');
+    const parts = (Array.isArray(p.billOfMaterials) ? p.billOfMaterials : []).filter(Boolean).map(c =>
+      line(c.label + ' · ' + c.quantity + ' ' + c.unit,
+        c.includeCost === false ? 'Nicht eingerechnet' : c.unitCost == null ? 'Preis offen' :
+          money(FilamentProjectWorkflow.lineCents(c)/100) + ' · ' + (c.status === 'actual' ? 'Erfasst' : 'Geplant'))).join('');
     report = document.createElement('article'); report.id = 'projectPrintReport';
     report.innerHTML = '<header><p>Filamentlager · Projektbericht</p><h1>' + esc(p.name) + '</h1>' +
       (p.description ? '<p>' + esc(p.description) + '</p>' : '') +
@@ -38,7 +42,8 @@ window.FilamentProjectReport = (() => {
       '</header><section><h2>Kostenübersicht</h2>' + line('Drucke und Zusatzkosten erfasst', money(finance.actualTotal)) +
       line('Gesamtprognose einschließlich Planung', money(finance.forecast)) +
       (finance.limit === null ? '' : line('Budget', money(finance.limit)) + line('Budget nach Planung', money(finance.remaining))) +
-      '<h3>Zusatzkosten</h3>' + (extras || '<p>Keine Zusatzkosten erfasst.</p>') + '</section>' +
+      '<h3>Zusatzkosten</h3>' + (extras || '<p>Keine Zusatzkosten erfasst.</p>') +
+      '<h3>Stückliste</h3>' + (parts || '<p>Keine Teile eingetragen.</p>') + '</section>' +
       '<section><h2>Erfasste Drucke</h2>' + (prints || '<p>Keine Drucke erfasst.</p>') + '</section>' +
       '<section><h2>Geplante Drucke</h2>' + (plans || '<p>Keine geplanten Drucke.</p>') + '</section>';
     document.body.append(report); document.body.classList.add('project-report-print');
