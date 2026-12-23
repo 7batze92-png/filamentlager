@@ -93,3 +93,5 @@
   .workspace-search{flex-basis:100%}
   #spoolSubpanel .type-group h3{align-items:flex-start;flex-direction:column;gap:2px}
 }
+.project-views{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}
+.project-views [aria-pressed="true"]{border-color:var(--accent,#a7e65b);color:var(--accent,#a7e65b);background:rgba(167,230,91,.09)}

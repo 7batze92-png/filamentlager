@@ -10,6 +10,12 @@ window.createProjectTools = function (ctx) {
   const printKey = j => j.printId || j.id;
   const uid = () => crypto.randomUUID();
   const expanded = new Set();
+  let projectView = 'active';
+  const isCompleted = p => p?.status === 'completed';
+  function today() {
+    const d = new Date();
+    return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+  }
   function prints() {
     const groups = new Map();
     for (const j of getJobs()) {
@@ -27,7 +33,7 @@ window.createProjectTools = function (ctx) {
     const select = el(id); if (!select) return;
     select.replaceChildren(new Option('Kein Projekt', ''));
     for (const p of getProjects().slice().sort((a,b) => String(a.name).localeCompare(String(b.name),'de'))) {
-      select.add(new Option(p.name, p.id));
+      if (!isCompleted(p) || p.id === selected) select.add(new Option(p.name + (isCompleted(p) ? ' · abgeschlossen' : ''), p.id));
     }
     select.value = project(selected) ? selected : '';
   }
@@ -64,11 +70,20 @@ window.createProjectTools = function (ctx) {
   function render() {
     const container = el('projectList'); if (!container) return;
     const allPrints = prints(), plans = getPlans(), projects = getProjects();
-    if (!projects.length) {
-      container.innerHTML = '<div class="tab-empty"><strong>Noch keine Projekte</strong>Fasse mehrere geplante und fertige Drucke in einem Projekt zusammen.</div>';
+    const archived = projects.filter(isCompleted), active = projects.filter(p => !isCompleted(p));
+    const switcher = '<div class="project-views" role="group" aria-label="Projektansicht">'+
+      '<button class="small-btn" data-project-view="active" aria-pressed="'+(projectView==='active')+'">Aktive Projekte · '+active.length+'</button>'+
+      '<button class="small-btn" data-project-view="archive" aria-pressed="'+(projectView==='archive')+'">Archiv · '+archived.length+'</button></div>';
+    const visible = projectView === 'archive' ? archived : active;
+    if (!visible.length) {
+      container.innerHTML = switcher + (projectView === 'archive' ?
+        '<div class="tab-empty"><strong>Keine abgeschlossenen Projekte</strong>Abgeschlossene Projekte erscheinen hier mit ihrer Historie.</div>' :
+        '<div class="tab-empty"><strong>Keine aktiven Projekte</strong>Fasse mehrere geplante und fertige Drucke in einem Projekt zusammen.</div>');
       return;
     }
-    container.innerHTML = projects.slice().sort((a,b) => String(a.name).localeCompare(String(b.name),'de')).map(p => {
+    container.innerHTML = switcher + visible.slice().sort((a,b) =>
+      (projectView==='archive' ? String(b.completedAt||'').localeCompare(String(a.completedAt||'')) : 0) ||
+      String(a.name).localeCompare(String(b.name),'de')).map(p => {
       const completed = allPrints.filter(j => j.projectId === p.id), planned = plans.filter(j => j.projectId === p.id);
       const success = completed.filter(j => j.result !== 'failed').length, failed = completed.length-success;
       const totalCount = success + planned.length, percent = totalCount ? Math.round(success/totalCount*100) : 0;
@@ -99,7 +114,8 @@ window.createProjectTools = function (ctx) {
       const rows = records.map(r => '<div class="project-record"><div><strong>'+esc(r.name)+'</strong><div class="record-meta">'+formatDate(r.date)+' · '+r.state+' · '+money(r.cost)+(r.kind==='plan'?' geschätzt':'')+(r.incomplete?' · Angaben fehlen':'')+'</div></div>'+
         '<button class="small-btn" data-project-open="'+esc(r.id)+'" data-kind="'+r.kind+'">Bearbeiten</button></div>').join('');
       const hours = completed.reduce((n,j)=>n+j.hours,0), planHours = planned.reduce((n,j)=>n+number(j.durationHours),0);
-      return '<article class="record-card project-card"><div class="project-heading"><h3>'+esc(p.name)+'</h3><span class="planned-badge">'+success+' / '+totalCount+' fertig</span></div>'+
+      return '<article class="record-card project-card"><div class="project-heading"><h3>'+esc(p.name)+'</h3><span class="planned-badge">'+(isCompleted(p)?'Abgeschlossen':success+' / '+totalCount+' fertig')+'</span></div>'+
+        (isCompleted(p)?'<div class="record-meta">Abgeschlossen am '+formatDate(p.completedAt)+'</div>':'')+
         (p.description?'<p class="record-notes">'+esc(p.description)+'</p>':'')+
         '<progress class="project-progress" max="100" value="'+percent+'" aria-label="Projektfortschritt">'+percent+' %</progress>'+
         '<div class="record-meta">'+planned.length+' geplant · '+failed+' fehlgeschlagen</div>'+
@@ -111,9 +127,11 @@ window.createProjectTools = function (ctx) {
         '<div class="record-meta">Geplant: '+money(sum(estimates,'material'))+' Material · '+money(sum(estimates,'machine'))+' Maschine · '+money(sum(estimates,'electricity'))+' Strom</div>'+
         materialList(used,'Verbrauch erfasst')+materialList(expected,'Verbrauch geplant')+
         '<p class="hint">Planwerte sind Schätzungen anhand der aktuellen Lager- und Druckerdaten. Fehlende Angaben ergeben unvollständige Kosten.</p></details>'+
-        '<div class="record-actions"><button class="small-btn" data-project-plan="'+esc(p.id)+'">＋ Druck planen</button>'+
+        '<div class="record-actions">'+(isCompleted(p) ? '<button class="small-btn" data-project-reopen="'+esc(p.id)+'">Wieder öffnen</button>' :
+        '<button class="small-btn" data-project-plan="'+esc(p.id)+'">＋ Druck planen</button>'+
         '<button class="small-btn" data-project-job="'+esc(p.id)+'">＋ Druck erfassen</button>'+
         '<button class="small-btn" data-project-assign="'+esc(p.id)+'">Drucke zuordnen</button>'+
+        '<button class="small-btn" data-project-complete="'+esc(p.id)+'">Projekt abschließen</button>')+
         '<button class="small-btn" data-project-edit="'+esc(p.id)+'">Projekt bearbeiten</button>'+
         '<button class="small-btn delete" data-project-delete="'+esc(p.id)+'">Projekt löschen</button></div></article>';
     }).join('');
@@ -155,16 +173,28 @@ window.createProjectTools = function (ctx) {
     const id=el('projectId').value, projects=getProjects(), old=project(id);
     const value={ ...(old||{}), id:old?.id||uid(), name, description:el('projectDescription').value.trim() };
     if (old) projects[projects.indexOf(old)]=value; else projects.push(value);
+    if (!old) projectView = 'active';
     saveProjects(); el('projectDialog').close(); showNotice('Projekt gespeichert');
   });
   el('projectList').addEventListener('click', e => {
     const b=e.target.closest('button'); if (!b) return;
-    const id=b.dataset.projectEdit || b.dataset.projectDelete || b.dataset.projectAssign || b.dataset.projectPlan || b.dataset.projectJob;
+    if (b.dataset.projectView) { projectView=b.dataset.projectView; render(); return; }
+    const id=b.dataset.projectEdit || b.dataset.projectDelete || b.dataset.projectAssign || b.dataset.projectPlan || b.dataset.projectJob || b.dataset.projectComplete || b.dataset.projectReopen;
     if (b.dataset.projectOpen) {
       if (b.dataset.kind==='plan') openPlanEditor(b.dataset.projectOpen); else openCompletedJobEditor(b.dataset.projectOpen);
       return;
     }
     const p=project(id); if (!p) return;
+    if (b.dataset.projectComplete && !isCompleted(p)) {
+      const remaining=getPlans().filter(j=>j.projectId===p.id).length;
+      if (remaining && !confirm('Es sind noch '+remaining+' geplante Drucke zugeordnet. Sie bleiben erhalten. Projekt abschließen?')) return;
+      p.status='completed'; p.completedAt=today(); projectView='archive'; expanded.add(p.id);
+      saveProjects(); showNotice('Projekt ins Archiv verschoben'); return;
+    }
+    if (b.dataset.projectReopen && isCompleted(p)) {
+      p.status='active'; delete p.completedAt; projectView='active'; expanded.add(p.id);
+      saveProjects(); showNotice('Projekt wieder geöffnet'); return;
+    }
     if (b.dataset.projectEdit) openProject(p);
     if (b.dataset.projectAssign) openAssign(p);
     if (b.dataset.projectPlan) { openPlanEditor(); if(el('planEditor').open) fillPlanProject(p.id); }
