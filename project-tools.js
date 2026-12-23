@@ -134,15 +134,16 @@ window.createProjectTools = function (ctx) {
         '<div class="record-meta">Geplant: '+money(sum(estimates,'material'))+' Material · '+money(sum(estimates,'machine'))+' Maschine · '+money(sum(estimates,'electricity'))+' Strom</div>'+
         (extraRows?'<h4>Zusatzkosten</h4>'+extraRows:'')+materialList(used,'Verbrauch erfasst')+materialList(expected,'Verbrauch geplant')+
         '<p class="hint">Planwerte sind Schätzungen anhand der aktuellen Lager- und Druckerdaten. Fehlende Angaben ergeben unvollständige Kosten.</p></details>'+
-        '<div class="record-actions">'+(isCompleted(p) ? '<button class="small-btn" data-project-reopen="'+esc(p.id)+'">Wieder öffnen</button>' :
-        '<button class="small-btn" data-project-plan="'+esc(p.id)+'">＋ Druck planen</button>'+
-        '<button class="small-btn" data-project-job="'+esc(p.id)+'">＋ Druck erfassen</button>'+
-        '<button class="small-btn" data-project-assign="'+esc(p.id)+'">Drucke zuordnen</button>'+
-        '<button class="small-btn" data-project-complete="'+esc(p.id)+'">Projekt abschließen</button>')+
-        '<button class="small-btn" data-project-costs="'+esc(p.id)+'">Zusatzkosten</button>'+
-        '<button class="small-btn" data-project-report="'+esc(p.id)+'">Bericht / PDF</button>'+
-        '<button class="small-btn" data-project-edit="'+esc(p.id)+'">Projekt bearbeiten</button>'+
-        '<button class="small-btn delete" data-project-delete="'+esc(p.id)+'">Projekt löschen</button></div></article>';
+        '<div class="project-actions">'+(isCompleted(p) ? '<button type="button" class="small-btn" data-project-reopen="'+esc(p.id)+'">Wieder öffnen</button>' :
+        '<button type="button" class="small-btn project-action-main" data-project-plan="'+esc(p.id)+'">＋ Druck planen</button>'+
+        '<button type="button" class="small-btn" data-project-job="'+esc(p.id)+'">Druck erfassen</button>')+
+        '<button type="button" class="small-btn" data-project-costs="'+esc(p.id)+'">Zusatzkosten</button>'+
+        '<details class="project-more"><summary>Weitere Aktionen</summary><div class="project-more-actions">'+
+        (!isCompleted(p) ? '<button type="button" class="small-btn" data-project-assign="'+esc(p.id)+'">Drucke zuordnen</button>'+
+          '<button type="button" class="small-btn" data-project-complete="'+esc(p.id)+'">Projekt abschließen</button>' : '')+
+        '<button type="button" class="small-btn" data-project-report="'+esc(p.id)+'">Bericht / PDF</button>'+
+        '<button type="button" class="small-btn" data-project-edit="'+esc(p.id)+'">Projekt bearbeiten</button>'+
+        '<button type="button" class="small-btn delete" data-project-delete="'+esc(p.id)+'">Projekt löschen</button></div></details></div></article>';
     }).join('');
     container.querySelectorAll('[data-project-details]').forEach(d => d.addEventListener('toggle', () => {
       if (d.open) expanded.add(d.dataset.projectDetails); else expanded.delete(d.dataset.projectDetails);
@@ -247,6 +248,7 @@ window.createProjectTools = function (ctx) {
   });
   el('projectList').addEventListener('click', e => {
     const b=e.target.closest('button'); if (!b) return;
+    const menu=b.closest('.project-more'); if(menu) { menu.open=false; menu.querySelector('summary')?.focus({preventScroll:true}); }
     if (b.dataset.projectView) { projectView=b.dataset.projectView; render(); return; }
     if (b.dataset.projectRepeat) { repeatPrint?.(b.dataset.projectRepeat); return; }
     const id=b.dataset.projectEdit || b.dataset.projectDelete || b.dataset.projectAssign || b.dataset.projectPlan || b.dataset.projectJob || b.dataset.projectComplete || b.dataset.projectReopen || b.dataset.projectCosts || b.dataset.projectReport;

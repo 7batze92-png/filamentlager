@@ -74,6 +74,7 @@ window.WorkspaceViews = (() => {
     panels.forEach(panel => parent.insertBefore(panel, anchor));
     definitions.forEach((d, i) => d.nodes.forEach(node => panels[i].append(node)));
     const activate = index => {
+      parent.dataset.workspaceView = definitions[index].key;
       buttons.forEach((button, i) => {
         button.setAttribute('aria-selected', String(i === index));
         button.tabIndex = i === index ? 0 : -1;
@@ -94,6 +95,41 @@ window.WorkspaceViews = (() => {
       openViews.set(definitions[i].key, () => activate(i));
     });
     activate(0);
+  }
+
+  function responsiveNavigation() {
+    const nav = document.querySelector('.shell > .tabs');
+    if (!nav) return;
+    nav.id = 'mainNavigation';
+    const toggle = document.createElement('button');
+    toggle.type = 'button'; toggle.className = 'mobile-nav-toggle';
+    toggle.setAttribute('aria-controls', nav.id);
+    nav.before(toggle);
+    const narrow = window.matchMedia('(max-width: 600px)');
+    let activeId = '';
+    function setOpen(open) {
+      nav.dataset.expanded = String(open);
+      toggle.setAttribute('aria-expanded', String(open));
+      const selected = nav.querySelector('[aria-selected="true"] b');
+      toggle.textContent = open ? 'Bereiche schließen −' : 'Bereiche · ' + (selected?.textContent || 'Dashboard') + ' ＋';
+    }
+    function update() {
+      const id = nav.querySelector('[aria-selected="true"]')?.id || '';
+      if (id !== activeId) { activeId = id; setOpen(false); }
+      else if (nav.dataset.expanded !== 'true') setOpen(false);
+    }
+    toggle.addEventListener('click', () => setOpen(nav.dataset.expanded !== 'true'));
+    nav.addEventListener('click', event => {
+      if (narrow.matches && event.target.closest('.tab-button')) { setOpen(false); toggle.focus({ preventScroll: true }); }
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && narrow.matches && nav.dataset.expanded === 'true') {
+        setOpen(false); toggle.focus({ preventScroll: true });
+      }
+    });
+    new MutationObserver(update).observe(nav, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+    narrow.addEventListener('change', () => setOpen(false));
+    update();
   }
 
   function listTools(id, placeholder, options = {}) {
@@ -124,7 +160,7 @@ window.WorkspaceViews = (() => {
     list.before(tools); list.after(empty, more);
     let limit = 12;
     function update() {
-      const cards = [...list.children].filter(node => !node.matches('.tab-empty, .empty, .shopping-hidden'));
+      const cards = [...list.children].filter(node => !node.matches('.tab-empty, .empty, .shopping-hidden, .project-views'));
       const query = normalize(input.value), result = status?.value || '';
       let matches = 0;
       for (const card of cards) {
@@ -190,6 +226,7 @@ window.WorkspaceViews = (() => {
   }
 
   function init() {
+    responsiveNavigation();
     const printers = el('printersPanel'), jobs = el('jobsPanel'), recent = el('recentJobs');
     if (printers && !el('materialProfilesPanel')) {
       const profiles = document.createElement('section');

@@ -1,0 +1,96 @@
+/* Gemeinsame Abstände und responsive Ansichten für die Arbeitsbereiche. */
+.workspace,.tab-panel,.workspace-view,.record-card,.settings-card{min-width:0}
+.panel-heading{flex-wrap:wrap;align-items:flex-start;gap:12px 18px}
+.panel-heading>div:first-child{min-width:0;flex:1 1 220px}
+.panel-heading h2,.panel-heading h3,.record-card h3{overflow-wrap:anywhere}
+.panel-heading .panel-actions{width:auto;max-width:100%;justify-content:flex-end}
+.panel-heading>.button,.panel-actions>.button{max-width:100%;white-space:normal}
+.record-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start}
+.record-card,.settings-card,.parts-card,.library-card{overflow-wrap:anywhere}
+.record-actions,.workshop-actions,.library-actions,.parts-actions{flex-wrap:wrap;min-width:0}
+.record-actions>*{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.workspace-card-heading,.workspace-print-footer{flex-wrap:wrap}
+.workspace-print-footer .workshop-actions{margin-left:auto}
+.workspace-list-tools{gap:8px 12px}
+.workspace-search{min-width:0}
+.workspace-count{margin-left:auto}
+.workspace-tabs,.dashboard-tabs,.stats-view-tabs,.subtabs{flex-wrap:wrap;max-width:100%}
+.workspace-tab,.dashboard-tabs button,.stats-view-tabs button,.subtab-button{white-space:normal}
+.workspace-tab:focus-visible,.mobile-nav-toggle:focus-visible,.project-more summary:focus-visible,
+.tab-button:focus-visible,.project-actions button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Nur die zum geöffneten Unterregister passenden Hauptaktionen zeigen. */
+#jobsPanel[data-workspace-view="jobs-planned"] #historyBtn,
+#jobsPanel[data-workspace-view="jobs-completed"] #planBtn,
+#jobsPanel[data-workspace-view="jobs-projects"] .panel-actions,
+#jobsPanel[data-workspace-view="jobs-library"] .panel-actions{display:none!important}
+
+#projectList{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+#projectList>.project-views,#projectList>.tab-empty{grid-column:1/-1}
+.project-card{container:project-card / inline-size;padding:16px;min-width:0}
+.project-heading{flex-wrap:wrap;align-items:flex-start;gap:8px}
+.project-heading h3{flex:1 1 150px;min-width:0}
+.project-heading .planned-badge{white-space:normal}
+.project-progress{height:8px;border:0;border-radius:20px;overflow:hidden}
+.project-costs{grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:7px}
+.project-costs>div{min-width:0;padding:9px}
+.project-costs span,.project-costs strong{overflow-wrap:anywhere}
+.project-budget{line-height:1.45}
+.project-details{border-top:1px solid var(--line);padding-top:10px}
+.project-details summary{line-height:1.5}
+.project-record{flex-wrap:wrap;gap:6px 12px}
+.project-record>div:first-child{min-width:0}
+.project-record .record-actions{margin:0}
+.project-materials>div{flex-wrap:wrap}
+.project-actions{display:flex;align-items:flex-start;flex-wrap:wrap;gap:7px;margin-top:12px}
+.project-actions>.small-btn,.project-more summary,.project-more-actions .small-btn{
+  max-width:100%;white-space:normal;line-height:1.3;min-height:32px
+}
+.project-action-main{color:#172010!important;background:var(--accent)!important;border-color:var(--accent)!important;font-weight:700}
+.project-more{min-width:0;max-width:100%}
+.project-more[open]{flex:1 0 100%}
+.project-more summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;list-style:none;
+  padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12px;font-weight:650}
+.project-more summary::-webkit-details-marker{display:none}
+.project-more summary::after{content:"＋";color:var(--accent)}
+.project-more[open] summary::after{content:"−"}
+.project-more-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;padding:9px;
+  border:1px solid var(--line);border-radius:9px;background:#141b25}
+@container project-card (max-width: 355px){
+  .project-costs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .project-costs>div:last-child{grid-column:1/-1}
+}
+
+.mobile-nav-toggle{display:none}
+@media(max-width:850px){
+  #mainNavigation{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+    overflow:visible;height:auto;padding:6px;margin:0 0 18px}
+  #mainNavigation .tab-button{min-width:0;min-height:42px;width:100%;padding:7px;grid-template-columns:20px minmax(0,1fr);gap:6px}
+  #mainNavigation .tab-button small{display:none}
+  #mainNavigation .tab-button b{overflow-wrap:anywhere;font-size:12px}
+  #mainNavigation .tab-button[hidden]{display:none!important}
+  .panel-heading .panel-actions{justify-content:flex-start}
+}
+@media(max-width:600px){
+  .top{flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px}
+  .quick-header-tools{width:auto}
+  .mobile-nav-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;
+    padding:11px 13px;margin:0 0 9px;border:1px solid var(--line);border-radius:10px;
+    background:#18212b;color:var(--text);font-weight:700}
+  #mainNavigation:not([data-expanded="true"]){display:none}
+  #mainNavigation{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:13px}
+  .panel-heading{gap:9px;margin-bottom:14px}
+  .panel-heading>div:first-child{flex-basis:100%}
+  .panel-heading .panel-actions{width:100%}
+  .workspace-tabs{width:100%;gap:3px}
+  .workspace-tab{flex:1 1 auto;padding:8px 9px}
+  .workspace-list-tools{margin:10px 0}
+  .workspace-count{margin-left:0}
+  .project-card{padding:12px}
+  .project-actions>.small-btn,.project-more summary,.project-more-actions .small-btn{min-height:36px}
+  .workspace-print-footer .workshop-actions{margin-left:0}
+  #printLibraryPanel .library-tools{display:flex;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  .card:hover,.record-card:hover,.settings-card:hover{transform:none}
+}
