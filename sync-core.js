@@ -79,6 +79,13 @@
         lists[field] = merged.value; delete b[field]; delete l[field]; delete r[field];
       }
     }
+    if (object(l.favoriteProducts) && object(r.favoriteProducts) &&
+      (b.favoriteProducts === undefined || object(b.favoriteProducts))) {
+      const merged = mergeObject(b.favoriteProducts || {}, l.favoriteProducts, r.favoriteProducts);
+      if (!merged) return null;
+      lists.favoriteProducts = merged.value;
+      delete b.favoriteProducts; delete l.favoriteProducts; delete r.favoriteProducts;
+    }
     const other = mergeObject(b, l, r);
     return other ? { value: { ...other.value, ...lists } } : null;
   }
@@ -103,7 +110,7 @@
     // Ältere App-Versionen kennen diese Listen noch nicht. Ein fehlendes Feld
     // darf sie nicht löschen. Eine leere Liste bleibt eine ausdrückliche Löschung.
     const settingsKey = keys[9], baseSettings = base?.[settingsKey];
-    for (const field of ['printProfiles', 'spareParts', 'printLibrary']) {
+    for (const field of ['printProfiles', 'spareParts', 'printLibrary', 'favoriteProducts']) {
       if (object(baseSettings) && Object.hasOwn(baseSettings, field)) {
         if (object(local[settingsKey]) && !Object.hasOwn(local[settingsKey], field)) {
           local = { ...local, [settingsKey]: { ...local[settingsKey], [field]: baseSettings[field] } };

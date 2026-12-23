@@ -349,7 +349,13 @@ window.FilamentWorkshop = (() => {
     el('workshopScanContent').innerHTML = s ? '<h3>' + esc(label(s)) + '</h3><p>Verfügbar · <b>' +
       quantity(s.currentWeight, unit(s)) + '</b></p><p>' + (s.openedAt ? 'Anbruch · ' + esc(app.formatDate(s.openedAt)) :
         s.opened ? 'Angebrochen · Datum fehlt' : 'Verschlossen oder Anbruch nicht erfasst') + '</p>' +
-      '<div class="workshop-actions"><button type="button" class="small-btn" data-scan-inventory="' + esc(s.id) +
+      '<div class="workshop-actions"><button type="button" class="small-btn" data-scan-consume="' + esc(s.id) +
+      '">Druckverbrauch erfassen</button>' +
+      (!window.FilamentQuickBridge.isResin(s) ? '<button type="button" class="small-btn" data-scan-weigh="' + esc(s.id) +
+      '">Wiegen</button>' : '') +
+      (window.FilamentQuickBridge.canOpen(s.id) ? '<button type="button" class="small-btn" data-scan-open="' + esc(s.id) +
+      '">' + (window.FilamentQuickBridge.isResin(s) ? 'Flasche öffnen' : 'Rolle öffnen') + '</button>' : '') +
+      '<button type="button" class="small-btn" data-scan-inventory="' + esc(s.id) +
       '">Inventur / Silica prüfen</button><button type="button" class="small-btn" data-label-spool="' + esc(s.id) +
       '">Etikett drucken</button></div>' :
       '<p>Dieses Gebinde ist auf diesem Gerät nicht vorhanden. Bitte den Abgleich prüfen.</p>';
@@ -454,6 +460,9 @@ window.FilamentWorkshop = (() => {
       if (b.dataset.workshopPrint) showNotes(b.dataset.workshopPrint);
       if (b.dataset.removePhoto !== undefined) { photoDraft.splice(Number(b.dataset.removePhoto),1); renderPhotos(); }
       if (b.dataset.labelSpool) { close('workshopScanDialog'); showLabels(b.dataset.labelSpool); }
+      if (b.dataset.scanConsume) { close('workshopScanDialog'); window.FilamentQuickBridge.consume(b.dataset.scanConsume); }
+      if (b.dataset.scanWeigh) { close('workshopScanDialog'); window.FilamentQuickBridge.weigh(b.dataset.scanWeigh); }
+      if (b.dataset.scanOpen) { close('workshopScanDialog'); window.FilamentQuickBridge.openRoll(b.dataset.scanOpen); }
       if (b.dataset.inventorySpool || b.dataset.scanInventory) {
         close('workshopScanDialog'); showInventory(b.dataset.inventorySpool || b.dataset.scanInventory);
       }

@@ -232,4 +232,5 @@
   }
   window.addEventListener('hashchange', receiveLink);
   receiveLink();
+  window.FilamentLibraryUI = { edit };
 })();

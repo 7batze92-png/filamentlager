@@ -297,5 +297,5 @@ window.createProjectTools = function (ctx) {
     }
     saveLinks(); el('projectAssignDialog').close(); showNotice('Drucke zugeordnet');
   });
-  return { render, fillSelect, validId: id => project(id) ? id : '', label: id => project(id)?.name || '' };
+  return { render, fillSelect, edit: id => { const p=project(id); if(p) openProject(p); }, validId: id => project(id) ? id : '', label: id => project(id)?.name || '' };
 };

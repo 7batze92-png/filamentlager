@@ -1,4 +1,4 @@
-const CACHE_NAME = 'filamentlager-pwa-v55';
+const CACHE_NAME = 'filamentlager-pwa-v56';
 const APP_FILES = [
   './',
   './index.html',
@@ -36,6 +36,8 @@ const APP_FILES = [
   './print-library-core.js',
   './print-library.js',
   './print-library.css',
+  './quick-tools.css',
+  './quick-tools.js',
   './qrcode-generator.js',
   './qrcode-LICENSE.txt',
   './app.webmanifest',
