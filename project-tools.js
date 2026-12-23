@@ -1,7 +1,7 @@
 // Projekte verbinden Pläne und erfasste Drucke. Bestände bleiben bei den einzelnen Drucken.
 window.createProjectTools = function (ctx) {
   const { getProjects, getJobs, getPlans, getSpools, getPrinters, saveProjects, saveLinks,
-    openPlanEditor, openJobEditor, openCompletedJobEditor, fillJobProject, fillPlanProject,
+    openPlanEditor, openJobEditor, openCompletedJobEditor, repeatPrint, fillJobProject, fillPlanProject,
     printerTools, costPerUnit, unitOf, isResin, jobQuantity, jobUnit, jobSpoolLabel,
     machineCostFor, esc, money, amount, formatDate, formatDuration, showNotice } = ctx;
   const el = id => document.getElementById(id);
@@ -10,6 +10,7 @@ window.createProjectTools = function (ctx) {
   const printKey = j => j.printId || j.id;
   const uid = () => crypto.randomUUID();
   const expanded = new Set();
+  const flow = window.FilamentProjectWorkflow;
   let projectView = 'active';
   const isCompleted = p => p?.status === 'completed';
   function today() {
@@ -90,6 +91,7 @@ window.createProjectTools = function (ctx) {
       const actual = completed.map(actualEstimate), estimates = planned.map(plannedEstimate);
       const sum = (rows, key) => rows.reduce((n,r) => n + number(r[key]),0);
       const actualCost = sum(actual,'total'), plannedCost = sum(estimates,'total');
+      const finance = flow.budget(p, actualCost, plannedCost);
       const incomplete = actual.some(x=>x.incomplete) || estimates.some(x=>x.incomplete);
       const used = new Map(), expected = new Map();
       function add(map, label, unit, quantity) {
@@ -112,26 +114,33 @@ window.createProjectTools = function (ctx) {
           kind:'plan', cost:estimates[i].total, incomplete:estimates[i].incomplete }))
       ].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
       const rows = records.map(r => '<div class="project-record"><div><strong>'+esc(r.name)+'</strong><div class="record-meta">'+formatDate(r.date)+' · '+r.state+' · '+money(r.cost)+(r.kind==='plan'?' geschätzt':'')+(r.incomplete?' · Angaben fehlen':'')+'</div></div>'+
-        '<button class="small-btn" data-project-open="'+esc(r.id)+'" data-kind="'+r.kind+'">Bearbeiten</button></div>').join('');
+        '<div class="record-actions">'+(r.kind==='print'?'<button class="small-btn" data-project-repeat="'+esc(r.id)+'">Wiederholen</button>':'')+
+        '<button class="small-btn" data-project-open="'+esc(r.id)+'" data-kind="'+r.kind+'">Bearbeiten</button></div></div>').join('');
+      const extras = (Array.isArray(p.extraCosts)?p.extraCosts:[]).filter(c=>c && ['actual','planned'].includes(c.status));
+      const extraRows = extras.map(c=>'<div class="project-record"><span>'+esc(c.label)+' · '+(c.status==='planned'?'Geplant':'Erfasst')+'</span><strong>'+money(flow.lineCents(c)/100)+'</strong></div>').join('');
       const hours = completed.reduce((n,j)=>n+j.hours,0), planHours = planned.reduce((n,j)=>n+number(j.durationHours),0);
       return '<article class="record-card project-card"><div class="project-heading"><h3>'+esc(p.name)+'</h3><span class="planned-badge">'+(isCompleted(p)?'Abgeschlossen':success+' / '+totalCount+' fertig')+'</span></div>'+
         (isCompleted(p)?'<div class="record-meta">Abgeschlossen am '+formatDate(p.completedAt)+'</div>':'')+
         (p.description?'<p class="record-notes">'+esc(p.description)+'</p>':'')+
         '<progress class="project-progress" max="100" value="'+percent+'" aria-label="Projektfortschritt">'+percent+' %</progress>'+
         '<div class="record-meta">'+planned.length+' geplant · '+failed+' fehlgeschlagen</div>'+
-        '<div class="project-costs"><div><span>Erfasst</span><strong>'+money(actualCost)+'</strong></div><div><span>Geplant</span><strong>'+money(plannedCost)+'</strong></div><div><span>Gesamt'+(incomplete?' · unvollständig':'')+'</span><strong>'+money(actualCost+plannedCost)+'</strong></div></div>'+
+        '<div class="project-costs"><div><span>Erfasst</span><strong>'+money(finance.actualTotal)+'</strong></div><div><span>Geplant</span><strong>'+money(plannedCost+finance.planned)+'</strong></div><div><span>Gesamtprognose'+(incomplete?' · unvollständig':'')+'</span><strong>'+money(finance.forecast)+'</strong></div></div>'+
+        (finance.limit===null?'':'<div class="project-budget '+(finance.remaining<0?'project-over-budget':'')+'"><strong>Budget '+money(finance.limit)+'</strong><span>'+
+          (finance.remaining<0?money(-finance.remaining)+' über Budget':money(finance.remaining)+' nach Planung verfügbar')+'</span></div>')+
         '<div class="record-meta">Druckzeit: '+formatDuration(hours)+' erfasst · '+formatDuration(planHours)+' geplant</div>'+
         '<details class="project-details" data-project-details="'+esc(p.id)+'" '+(expanded.has(p.id)?'open':'')+'><summary>Aufträge und Auswertung</summary>'+
         (rows || '<p class="hint">Noch keine Drucke zugeordnet.</p>')+
         '<div class="record-meta">Erfasst: '+money(sum(actual,'material'))+' Material · '+money(sum(actual,'machine'))+' Maschine · '+money(sum(actual,'electricity'))+' Strom</div>'+
         '<div class="record-meta">Geplant: '+money(sum(estimates,'material'))+' Material · '+money(sum(estimates,'machine'))+' Maschine · '+money(sum(estimates,'electricity'))+' Strom</div>'+
-        materialList(used,'Verbrauch erfasst')+materialList(expected,'Verbrauch geplant')+
+        (extraRows?'<h4>Zusatzkosten</h4>'+extraRows:'')+materialList(used,'Verbrauch erfasst')+materialList(expected,'Verbrauch geplant')+
         '<p class="hint">Planwerte sind Schätzungen anhand der aktuellen Lager- und Druckerdaten. Fehlende Angaben ergeben unvollständige Kosten.</p></details>'+
         '<div class="record-actions">'+(isCompleted(p) ? '<button class="small-btn" data-project-reopen="'+esc(p.id)+'">Wieder öffnen</button>' :
         '<button class="small-btn" data-project-plan="'+esc(p.id)+'">＋ Druck planen</button>'+
         '<button class="small-btn" data-project-job="'+esc(p.id)+'">＋ Druck erfassen</button>'+
         '<button class="small-btn" data-project-assign="'+esc(p.id)+'">Drucke zuordnen</button>'+
         '<button class="small-btn" data-project-complete="'+esc(p.id)+'">Projekt abschließen</button>')+
+        '<button class="small-btn" data-project-costs="'+esc(p.id)+'">Zusatzkosten</button>'+
+        '<button class="small-btn" data-project-report="'+esc(p.id)+'">Bericht / PDF</button>'+
         '<button class="small-btn" data-project-edit="'+esc(p.id)+'">Projekt bearbeiten</button>'+
         '<button class="small-btn delete" data-project-delete="'+esc(p.id)+'">Projekt löschen</button></div></article>';
     }).join('');
@@ -143,14 +152,72 @@ window.createProjectTools = function (ctx) {
     '<form class="form" id="projectForm"><input type="hidden" id="projectId">'+
     '<div class="field full"><label for="projectName">Projektname</label><input id="projectName" maxlength="100" required></div>'+
     '<div class="field full"><label for="projectDescription">Beschreibung (optional)</label><textarea id="projectDescription" maxlength="500" rows="3"></textarea></div>'+
+    '<div class="field full"><label for="projectBudget">Kostenbudget (€), optional</label><input id="projectBudget" type="number" min="0" max="1000000" step="0.01" placeholder="Kein Budget festgelegt"></div>'+
     '<div class="modal-actions"><button type="button" class="button" id="projectCancel">Abbrechen</button><button class="button primary" type="submit">Speichern</button></div></form></dialog>'+
     '<dialog id="projectAssignDialog"><div class="modal-head"><h2>Drucke zuordnen</h2><p id="projectAssignTitle"></p></div>'+
     '<form class="form" id="projectAssignForm"><input type="hidden" id="assignProjectId"><div class="field full" id="projectAssignList"></div>'+
     '<div class="modal-actions"><button type="button" class="button" id="projectAssignCancel">Abbrechen</button><button class="button primary" type="submit">Zuordnung speichern</button></div></form></dialog>';
-  document.body.insertAdjacentHTML('beforeend',dialog);
+  const costDialog = '<dialog id="projectCostDialog"><div class="modal-head"><h2>Projektkosten ergänzen</h2><p id="projectCostTitle"></p></div>'+
+    '<div class="form"><div class="field full" id="projectCostList"></div></div>'+
+    '<form class="form" id="projectCostForm"><input type="hidden" id="projectCostId">'+
+    '<div class="field full"><label for="projectCostName">Bezeichnung</label><input id="projectCostName" required maxlength="100" placeholder="z. B. M3-Schrauben"></div>'+
+    '<div class="field"><label for="projectCostCategory">Kategorie</label><select id="projectCostCategory"></select></div>'+
+    '<div class="field"><label for="projectCostStatus">Status</label><select id="projectCostStatus"><option value="actual">Erfasst</option><option value="planned">Geplant</option></select></div>'+
+    '<div class="field"><label for="projectCostQuantity">Anzahl</label><input id="projectCostQuantity" type="number" min="0.1" max="100000" step="0.1" required value="1"></div>'+
+    '<div class="field"><label for="projectCostUnit">Preis je Einheit (€)</label><input id="projectCostUnit" type="number" min="0" max="1000000" step="0.01" required></div>'+
+    '<div class="field full"><label for="projectCostNote">Notiz (optional)</label><input id="projectCostNote" maxlength="250"></div>'+
+    '<div class="modal-actions"><button type="button" class="button" id="projectCostReset">Neuer Eintrag</button>'+
+    '<button type="submit" class="button primary">Kosten speichern</button></div></form>'+
+    '<div class="modal-actions"><button type="button" class="button" id="projectCostClose">Schließen</button></div></dialog>';
+  document.body.insertAdjacentHTML('beforeend',dialog + costDialog);
+  for (const category of flow.categories) el('projectCostCategory').add(new Option(category,category));
+  let costProject = '';
+  function resetCost() {
+    el('projectCostForm').reset(); el('projectCostId').value = '';
+    el('projectCostQuantity').value = '1';
+  }
+  function renderCosts() {
+    const p = project(costProject); if (!p) return;
+    const lines = Array.isArray(p.extraCosts)?p.extraCosts:[];
+    el('projectCostList').innerHTML = lines.length ? lines.map(c=>'<div class="project-record"><div><strong>'+esc(c.label)+'</strong>'+
+      '<div class="record-meta">'+esc(c.category)+' · '+(c.status==='planned'?'Geplant':'Erfasst')+' · '+esc(c.quantity)+' × '+money(c.unitCost)+
+      (c.note?' · '+esc(c.note):'')+'</div></div><div><strong>'+money(flow.lineCents(c)/100)+'</strong></div>'+
+      '<div class="record-actions"><button type="button" class="small-btn" data-cost-edit="'+esc(c.id)+'">Bearbeiten</button>'+
+      '<button type="button" class="small-btn delete" data-cost-delete="'+esc(c.id)+'">Entfernen</button></div></div>').join('') :
+      '<p class="hint">Noch keine zusätzlichen Kosten erfasst.</p>';
+  }
+  function openCosts(p) {
+    costProject=p.id; el('projectCostTitle').textContent=p.name+' · Zusatzkosten beeinflussen den Materialbestand nicht.';
+    resetCost(); renderCosts(); el('projectCostDialog').showModal();
+  }
+  el('projectCostReset').onclick=resetCost;
+  el('projectCostClose').onclick=()=>el('projectCostDialog').close();
+  el('projectCostList').addEventListener('click',e=>{
+    const b=e.target.closest('button'), p=project(costProject); if(!b||!p) return;
+    const lines=Array.isArray(p.extraCosts)?p.extraCosts:[], c=lines.find(x=>x.id===(b.dataset.costEdit||b.dataset.costDelete));
+    if(!c) return;
+    if(b.dataset.costEdit) {
+      el('projectCostId').value=c.id; el('projectCostName').value=c.label; el('projectCostCategory').value=c.category;
+      el('projectCostStatus').value=c.status; el('projectCostQuantity').value=c.quantity;
+      el('projectCostUnit').value=c.unitCost; el('projectCostNote').value=c.note||'';
+    } else if(b.dataset.costDelete && confirm('Diesen Kosteneintrag entfernen?')) {
+      p.extraCosts=lines.filter(x=>x.id!==c.id); saveProjects(); resetCost(); renderCosts();
+    }
+  });
+  el('projectCostForm').addEventListener('submit',e=>{
+    e.preventDefault(); const p=project(costProject), label=el('projectCostName').value.trim();
+    const quantity=Number(el('projectCostQuantity').value), unitCost=Number(el('projectCostUnit').value);
+    if(!p||!label||!Number.isFinite(quantity)||quantity<=0||!flow.numeric(unitCost)) return;
+    const id=el('projectCostId').value, lines=Array.isArray(p.extraCosts)?p.extraCosts:[];
+    const item={id:id||uid(),label,category:el('projectCostCategory').value,status:el('projectCostStatus').value,
+      quantity,unitCost,note:el('projectCostNote').value.trim()};
+    p.extraCosts=id?lines.map(x=>x.id===id?item:x):[...lines,item];
+    saveProjects(); resetCost(); renderCosts(); showNotice('Projektkosten gespeichert');
+  });
   function openProject(p) {
     el('projectForm').reset(); el('projectId').value = p?.id || '';
     el('projectName').value = p?.name || ''; el('projectDescription').value = p?.description || '';
+    el('projectBudget').value = flow.numeric(p?.budget) ? p.budget : '';
     el('projectTitle').textContent = p ? 'Projekt bearbeiten' : 'Projekt hinzufügen'; el('projectDialog').showModal();
   }
   function openAssign(p) {
@@ -171,7 +238,9 @@ window.createProjectTools = function (ctx) {
   el('projectForm').addEventListener('submit',e => {
     e.preventDefault(); const name=el('projectName').value.trim(); if (!name) return;
     const id=el('projectId').value, projects=getProjects(), old=project(id);
-    const value={ ...(old||{}), id:old?.id||uid(), name, description:el('projectDescription').value.trim() };
+    const budgetValue=el('projectBudget').value;
+    const value={ ...(old||{}), id:old?.id||uid(), name, description:el('projectDescription').value.trim(),
+      budget:budgetValue===''?null:Number(budgetValue) };
     if (old) projects[projects.indexOf(old)]=value; else projects.push(value);
     if (!old) projectView = 'active';
     saveProjects(); el('projectDialog').close(); showNotice('Projekt gespeichert');
@@ -179,12 +248,24 @@ window.createProjectTools = function (ctx) {
   el('projectList').addEventListener('click', e => {
     const b=e.target.closest('button'); if (!b) return;
     if (b.dataset.projectView) { projectView=b.dataset.projectView; render(); return; }
-    const id=b.dataset.projectEdit || b.dataset.projectDelete || b.dataset.projectAssign || b.dataset.projectPlan || b.dataset.projectJob || b.dataset.projectComplete || b.dataset.projectReopen;
+    if (b.dataset.projectRepeat) { repeatPrint?.(b.dataset.projectRepeat); return; }
+    const id=b.dataset.projectEdit || b.dataset.projectDelete || b.dataset.projectAssign || b.dataset.projectPlan || b.dataset.projectJob || b.dataset.projectComplete || b.dataset.projectReopen || b.dataset.projectCosts || b.dataset.projectReport;
     if (b.dataset.projectOpen) {
       if (b.dataset.kind==='plan') openPlanEditor(b.dataset.projectOpen); else openCompletedJobEditor(b.dataset.projectOpen);
       return;
     }
     const p=project(id); if (!p) return;
+    if (b.dataset.projectCosts) { openCosts(p); return; }
+    if (b.dataset.projectReport) {
+      const completed=prints().filter(j=>j.projectId===p.id), planned=getPlans().filter(j=>j.projectId===p.id);
+      const actual=completed.map(actualEstimate), estimates=planned.map(plannedEstimate);
+      const sum=rows=>rows.reduce((n,r)=>n+number(r.total),0);
+      const finance=flow.budget(p,sum(actual),sum(estimates));
+      try { window.FilamentProjectReport.print({project:p,completed,planned,actual,estimates,finance,
+        extraCosts:Array.isArray(p.extraCosts)?p.extraCosts:[]},{esc,money,amount,formatDate,formatDuration,jobQuantity,jobUnit,jobSpoolLabel}); }
+      catch { showNotice('Bericht konnte nicht geöffnet werden'); }
+      return;
+    }
     if (b.dataset.projectComplete && !isCompleted(p)) {
       const remaining=getPlans().filter(j=>j.projectId===p.id).length;
       if (remaining && !confirm('Es sind noch '+remaining+' geplante Drucke zugeordnet. Sie bleiben erhalten. Projekt abschließen?')) return;

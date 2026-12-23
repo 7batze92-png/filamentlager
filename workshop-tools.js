@@ -243,6 +243,13 @@ window.FilamentWorkshop = (() => {
     el('workshopNoteText').value = job.notes || '';
     el('workshopImprove').checked = Boolean(job.needsImprovement);
     el('workshopNext').value = job.nextSteps || '';
+    const select=el('workshopProfile'); select.replaceChildren(new Option('Kein Materialprofil',''));
+    const profiles=window.FilamentWorkbenchBridge?.state().profiles || [];
+    for (const p of profiles) if (!job.printerId || p.printerId===job.printerId || p.id===job.profileId)
+      select.add(new Option(p.name+' · '+p.materialType,p.id));
+    if(job.profileId && !profiles.some(p=>p.id===job.profileId))
+      select.add(new Option((job.profileSnapshot?.name||'Entferntes Profil')+' · nicht mehr vorhanden',job.profileId));
+    select.value=job.profileId||'';
     el('workshopPhotoFile').value = ''; renderPhotos(); open('workshopNotesDialog');
   }
   function renderPhotos() {
@@ -294,6 +301,13 @@ window.FilamentWorkshop = (() => {
       say('Fotolimit für den sicheren Abgleich erreicht. Bitte zuerst Fotos entfernen.'); return;
     }
     const old = {...job}, oldJobs = localStorage.getItem('filamentlager-jobs-v1');
+    const profileId=el('workshopProfile').value;
+    if(profileId!==job.profileId) {
+      const profile=(window.FilamentWorkbenchBridge?.state().profiles||[]).find(p=>p.id===profileId);
+      job.profileId=profileId;
+      if(profile) job.profileSnapshot={...profile,values:{...profile.values}};
+      else if(!profileId) delete job.profileSnapshot;
+    }
     Object.assign(job, {notes:el('workshopNoteText').value.trim(), needsImprovement:el('workshopImprove').checked,
       nextSteps:el('workshopNext').value.trim(), photos:[...photoDraft]});
     try { app.saveJobs(); close('workshopNotesDialog'); say('Drucknotizen gespeichert'); }
@@ -391,6 +405,7 @@ window.FilamentWorkshop = (() => {
     dialog('workshopInventoryLogDialog', 'Inventurprotokoll', '<div class="workshop-body" id="workshopInventoryLogList"></div>' + closeButton('workshopInventoryLogDialog'));
     dialog('workshopNotesDialog', 'Notizen und Druckfotos',
       '<form class="workshop-body" id="workshopNotesForm"><h3 id="workshopNoteTitle"></h3>' +
+      '<label>Verwendetes Materialprofil (optional)<select id="workshopProfile"></select></label>' +
       '<label>Notizen<textarea id="workshopNoteText" rows="4" maxlength="3000" placeholder="Was ist beim Druck aufgefallen?"></textarea></label>' +
       '<label class="workshop-check"><input id="workshopImprove" type="checkbox"> Verbesserungsbedarf</label>' +
       '<label>Nächster Versuch<textarea id="workshopNext" rows="3" maxlength="1500" placeholder="Was möchtest du beim nächsten Druck ändern?"></textarea></label>' +

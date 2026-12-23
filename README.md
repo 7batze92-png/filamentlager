@@ -1,5 +1,26 @@
 # Filamentlager
 
+## Projektberichte und Kosten
+
+- Unter **Druckaufträge → Projekte** lässt sich ein optionales Budget hinterlegen.
+  **Zusatzkosten** erfasst etwa Schrauben, Elektronik oder Zukaufteile mit Anzahl,
+  Einzelpreis und dem Status geplant oder erfasst. Ändert sich der Status, kann
+  derselbe Eintrag bearbeitet werden. Die Prognose enthält erfasste und geplante
+  Druckkosten sowie die Zusatzkosten.
+- **Bericht / PDF** öffnet die Druckansicht des Projekts mit Historie, Kosten,
+  Materialverbrauch und vorhandenen Druckfotos. Im Druckdialog kann die Ansicht
+  als PDF gespeichert werden. Das funktioniert auch für archivierte Projekte.
+- **Wiederholen** erstellt aus einem erfassten Druck einen neuen Plan. Rolle,
+  Drucker und Dauer werden übernommen und können geprüft werden. Der Bestand
+  ändert sich erst beim Erfassen des neuen Drucks.
+- Im Druckformular lassen sich Spülmaterial, Stützstrukturen und sonstige
+  Verluste als Teil des bereits erfassten Verbrauchs angeben. Die Statistik
+  zeigt die Anteile getrennt nach g und ml. Es erfolgt kein zweiter Abzug.
+- Für den **Kalibrierungsvergleich** unter Drucker → Materialprofile zuerst
+  bei einem erfassten Druck unter **Notizen / Fotos** das verwendete Profil
+  auswählen. Anschließend lassen sich zwei oder drei Drucke samt gespeicherten
+  Profilwerten, Notizen und Fotos vergleichen.
+
 ## Optionaler automatischer Abgleich zwischen Geräten
 
 Die App kann ihren Datenstand verschlüsselt in einem **separaten privaten GitHub-Repository** speichern. GitHub Free erlaubt private Repositories. Für diesen Abgleich werden die normalen GitHub-API-Zugänge genutzt. Es werden keine kostenpflichtigen GitHub-Funktionen benötigt. Die API hat Nutzungsgrenzen.

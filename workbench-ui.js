@@ -27,7 +27,7 @@ window.FilamentWorkbench = (() => {
   function init(bridge) {
     if (!bridge || !core) return;
     app = bridge;
-    setupProfiles(); setupAudit(); setupForecast();
+    setupProfiles(); setupComparison(); setupAudit(); setupForecast();
     window.addEventListener('filament-workbench-change', () => {
       renderProfiles();
       if (forecastDetails?.open) renderForecast();
@@ -38,7 +38,10 @@ window.FilamentWorkbench = (() => {
     if (!panel) return;
     const header = node('div', null, 'panel-heading'), heading = node('div');
     heading.append(node('h3', 'Materialprofile'), node('p', 'Bewährte Einstellungen je Drucker und Material speichern.'));
-    header.append(heading, button('＋ Materialprofil', () => openProfile(), 'button primary'));
+    const actions=node('div',null,'record-actions');
+    actions.append(button('Kalibrierungen vergleichen',openComparison,'button'),
+      button('＋ Materialprofil', () => openProfile(), 'button primary'));
+    header.append(heading, actions);
     profileList = node('div', null, 'workbench-profile-list');
     panel.append(header, node('p', 'Die Werte dienen als persönliche Referenz. Änderungen am Slicer oder Drucker erfolgen separat.', 'hint'), profileList);
 
@@ -134,6 +137,70 @@ window.FilamentWorkbench = (() => {
         catch { app.showNotice('Das Profil konnte nicht entfernt werden.'); }
       }, 'small-btn delete'));
       card.append(actions); profileList.append(card);
+    }
+  }
+  let compareDialog, compareList, compareResult, comparison = new Set();
+  function setupComparison() {
+    if(!el('materialProfilesPanel')) return;
+    compareDialog=node('dialog'); compareDialog.id='profileCompareDialog';
+    const head=node('div',null,'modal-head');
+    head.append(node('h2','Kalibrierungen vergleichen'),
+      node('p','Wähle zwei oder drei erfasste Drucke mit zugeordnetem Materialprofil.'));
+    const body=node('div',null,'workshop-body');
+    compareList=node('div',null,'profile-compare-choices');
+    compareResult=node('div',null,'profile-compare-results');
+    body.append(compareList,compareResult,button('Schließen',()=>compareDialog.close(),'button'));
+    compareDialog.append(head,body); document.body.append(compareDialog);
+  }
+  function comparisonPrints() {
+    const state=app.state(), groups=new Map();
+    for(const j of state.jobs) {
+      const id=j.printId||j.id;
+      if(!id || groups.has(id)) continue;
+      const profile=j.profileSnapshot || state.profiles.find(p=>p.id===j.profileId);
+      if(profile && Array.isArray(core.fields[profile.kind])) groups.set(id,{job:j,profile});
+    }
+    return [...groups.entries()].sort((a,b)=>String(b[1].job.date||'').localeCompare(String(a[1].job.date||'')));
+  }
+  function openComparison() {
+    if(!compareDialog) return;
+    comparison.clear(); compareList.replaceChildren();
+    const rows=comparisonPrints();
+    if(!rows.length) compareList.append(node('p','Ordne zuerst unter Druckaufträge → Notizen / Fotos einem Druck ein Materialprofil zu.','hint'));
+    for(const [id,{job,profile}] of rows) {
+      const label=node('label',null,'profile-compare-choice'), check=input('compare-'+id,'checkbox');
+      label.append(check,node('span',[job.name||'Druckauftrag',job.date,profile.name].filter(Boolean).join(' · ')));
+      check.addEventListener('change',()=>{
+        if(check.checked && comparison.size>=3) { check.checked=false; return; }
+        if(check.checked) comparison.add(id); else comparison.delete(id);
+        for(const box of compareList.querySelectorAll('input')) box.disabled=comparison.size>=3&&!box.checked;
+        renderComparison();
+      });
+      compareList.append(label);
+    }
+    renderComparison(); compareDialog.showModal();
+  }
+  function renderComparison() {
+    compareResult.replaceChildren();
+    if(comparison.size<2) {
+      compareResult.append(node('p','Mindestens zwei Drucke für den Vergleich auswählen.','hint')); return;
+    }
+    for(const [id,{job,profile}] of comparisonPrints().filter(([id])=>comparison.has(id))) {
+      const card=node('article',null,'record-card');
+      card.append(node('h3',job.name||'Druckauftrag'),
+        node('p',[job.date,job.result==='failed'?'Fehlgeschlagen':'Erfasst',profile.name,profile.materialType].filter(Boolean).join(' · '),'record-meta'));
+      for(const [key,label] of core.fields[profile.kind]) {
+        const row=node('div',null,'profile-compare-value');
+        row.append(node('span',label),node('strong',profile.values?.[key]==null?'—':number(profile.values[key])));
+        card.append(row);
+      }
+      if(job.notes) card.append(node('p',job.notes,'record-notes'));
+      if(job.nextSteps) card.append(node('p','Nächster Versuch: '+job.nextSteps,'record-notes'));
+      if(job.needsImprovement) card.append(node('p','Verbesserung vorgemerkt','workbench-warning'));
+      for(const src of (Array.isArray(job.photos)?job.photos:[]).filter(FilamentProjectWorkflow.validPhoto).slice(0,2)) {
+        const image=node('img'); image.src=src; image.alt='Druckfoto'; card.append(image);
+      }
+      compareResult.append(card);
     }
   }
   function setupAudit() {

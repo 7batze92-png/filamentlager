@@ -114,12 +114,23 @@ window.createStatisticsUI = function (ctx) {
   }
   function render() {
     const {jobs,undated}=selectJobs(), d=group(jobs), n=d.prints.size;
+    const wasteEl=el('statsWaste');
+    if(wasteEl) {
+      const waste=FilamentProjectWorkflow.wasteSummary(jobs);
+      wasteEl.innerHTML=jobs.some(j=>j.waste) ? units.map(unit=>{
+        const row=waste[unit], total=FilamentProjectWorkflow.wasteTotal(row);
+        return total?'<div class="stats-unit-group"><h4>'+(unit==='g'?'Masse · Gramm':'Volumen · Milliliter')+'</h4>'+
+          FilamentProjectWorkflow.wasteFields.map(([key,label])=>'<div class="stats-spool-row"><span>'+esc(label)+'</span><b>'+amount(row[key],unit)+'</b></div>').join('')+
+          '<div class="stats-spool-row"><strong>Summe</strong><b>'+amount(total,unit)+'</b></div></div>':'';
+      }).join('')||empty('Keine Verluste im gewählten Zeitraum eingetragen.') : empty('Noch keine Verlustanteile im Druckverlauf erfasst.');
+      wasteEl.innerHTML+='<p class="stats-note">Verlustanteile sind im Materialverbrauch enthalten.</p>';
+    }
     el('statsPeriodNote').textContent=undated?(undated===1?'Ein Materialeintrag ohne Datum ist':undated+' Materialeinträge ohne Datum sind')+' im gewählten Zeitraum nicht enthalten.':'';
     el('statsPeriodNote').hidden=!undated;
     const quantities=units.filter(u=>d.quantities.has(u)).map(u=>amount(d.quantities.get(u),u)).join(' · ')||'0 g';
     const kpi=(title,value,sub='')=>'<div class="stats-kpi"><span>'+title+'</span><strong>'+value+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
     el('statsKpis').innerHTML=kpi('Druckaufträge',n,'Mehrfarbdrucke zählen einmal')+
-      kpi('Materialverbrauch',quantities)+kpi('Gesamtkosten',d.missingCost&&!d.total?'—':money(d.total),d.missingCost?'Unvollständige Angaben':'Material, Maschine und Strom')+
+      kpi('Materialverbrauch',quantities)+kpi('Druckkosten',d.missingCost&&!d.total?'—':money(d.total),d.missingCost?'Unvollständige Angaben':'Material, Maschine und Strom')+
       kpi('Fehldrucke',d.failed,n?percent(100*d.failed/n)+' der Drucke':'Noch keine Drucke');
     el('statsCostBreakdown').innerHTML=costBreakdown(d);
     el('statsTopMaterials').innerHTML=materialRows(d.types,4);
