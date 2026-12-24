@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131a">
+  <meta name="theme-color" content="#142026">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Filamentlager">
@@ -202,23 +202,33 @@
 <style>.gcode-carry{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.gcode-carry[hidden],.gcode-picker[hidden]{display:none!important}.gcode-carry small,.gcode-carry strong{display:block;overflow-wrap:anywhere}.gcode-carry small{color:var(--muted)}</style>
 </head>
 <body>
+  <svg class="studio-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;overflow:hidden;pointer-events:none">
+    <symbol id="studio-spool" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l3 3m6.8 6.8 3 3m0-12.8-3 3m-6.8 6.8-3 3"/></symbol>
+    <symbol id="studio-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="11" width="7" height="10" rx="2"/><rect x="3" y="14" width="8" height="7" rx="2"/></symbol>
+    <symbol id="studio-layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="studio-parts" viewBox="0 0 24 24"><path d="m14 4 3-1 4 4-1 3-5 1-7 9-4-4 9-7 1-5Z"/><path d="m7 15 3 3"/></symbol>
+    <symbol id="studio-printer" viewBox="0 0 24 24"><path d="M5 11V4h14v7M4 20h16l-2-7H6l-2 7ZM9 8h6m-3 2v3"/><path d="M8 17h8"/></symbol>
+    <symbol id="studio-jobs" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 10h6m-6 4h6m-6 4h4"/></symbol>
+    <symbol id="studio-chart" viewBox="0 0 24 24"><path d="M4 20h17M6 16v-4m5 4V7m5 9v-6m5 6V4"/></symbol>
+    <symbol id="studio-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="#19252c"/><circle cx="15" cy="17" r="3" fill="#19252c"/></symbol>
+  </svg>
   <main class="shell">
     <header class="top">
-      <div class="brand"><div class="logo" aria-hidden="true">◉</div><div><div class="eyebrow">Dein 3D-Druck Vorrat</div><h1>Filamentlager</h1></div></div>
+      <div class="brand"><div class="logo" aria-hidden="true"><svg class="studio-icon"><use href="#studio-spool"/></svg></div><div><div class="eyebrow">Dein 3D-Druck Vorrat</div><h1>Filamentlager</h1></div></div>
     </header>
     <nav class="tabs" role="tablist" aria-label="Hauptbereiche">
-      <button class="tab-button" id="tabDashboard" role="tab" aria-selected="true" aria-controls="dashboardPanel"><span class="nav-icon">▦</span><span><b>Dashboard</b><small>Bestand, Verbrauch und Warnmeldungen</small></span></button>
-      <button class="tab-button" id="tabInventory" role="tab" aria-selected="false" aria-controls="inventoryPanel"><span class="nav-icon">⬡</span><span><b>Filamentlager</b><small>Spulen, Farben, Gewichte und Trocknung</small></span></button>
-      <button class="tab-button" id="tabParts" role="tab" aria-selected="false" aria-controls="partsPanel"><span class="nav-icon">⚒</span><span><b>Ersatzteile</b><small>Teile und Verbrauchsmaterial</small></span></button>
-      <button class="tab-button" id="tabPrinters" role="tab" aria-selected="false" aria-controls="printersPanel"><span class="nav-icon">▣</span><span><b>Drucker</b><small>Druckerprofile und Ausstattung</small></span></button>
-      <button class="tab-button" id="tabJobs" role="tab" aria-selected="false" aria-controls="jobsPanel"><span class="nav-icon">▤</span><span><b>Druckaufträge</b><small>Materialverbrauch und Druckverlauf</small></span></button>
-      <button class="tab-button" id="tabStatistics" role="tab" aria-selected="false" aria-controls="statisticsPanel"><span class="nav-icon">▥</span><span><b>Statistik</b><small>Verbrauch, Kosten und Auswertung</small></span></button>
-      <button class="tab-button" id="tabSettings" role="tab" aria-selected="false" aria-controls="settingsPanel"><span class="nav-icon">⚙</span><span><b>Einstellungen / Schnittstellen</b><small>Sicherung und Importmöglichkeiten</small></span></button>
+      <button class="tab-button" id="tabDashboard" role="tab" aria-selected="true" aria-controls="dashboardPanel"><span class="nav-icon" aria-hidden="true"><svg class="studio-icon"><use href="#studio-dashboard"/></svg></span><span><b>Dashboard</b><small>Bestand, Verbrauch und Warnmeldungen</small></span></button>
+      <button class="tab-button" id="tabInventory" role="tab" aria-selected="false" aria-controls="inventoryPanel"><span class="nav-icon" aria-hidden="true"><svg class="studio-icon"><use href="#studio-layers"/></svg></span><span><b>Filamentlager</b><small>Spulen, Farben, Gewichte und Trocknung</small></span></button>
+      <button class="tab-button" id="tabParts" role="tab" aria-selected="false" aria-controls="partsPanel"><span class="nav-icon" aria-hidden="true"><svg class="studio-icon"><use href="#studio-parts"/></svg></span><span><b>Ersatzteile</b><small>Teile und Verbrauchsmaterial</small></span></button>
+      <button class="tab-button" id="tabPrinters" role="tab" aria-selected="false" aria-controls="printersPanel"><span class="nav-icon" aria-hidden="true"><svg class="studio-icon"><use href="#studio-printer"/></svg></span><span><b>Drucker</b><small>Druckerprofile und Ausstattung</small></span></button>
+      <button class="tab-button" id="tabJobs" role="tab" aria-selected="false" aria-controls="jobsPanel"><span class="nav-icon" aria-hidden="true"><svg class="studio-icon"><use href="#studio-jobs"/></svg></span><span><b>Druckaufträge</b><small>Materialverbrauch und Druckverlauf</small></span></button>
+      <button class="tab-button" id="tabStatistics" role="tab" aria-selected="false" aria-controls="statisticsPanel"><span class="nav-icon" aria-hidden="true"><svg class="studio-icon"><use href="#studio-chart"/></svg></span><span><b>Statistik</b><small>Verbrauch, Kosten und Auswertung</small></span></button>
+      <button class="tab-button" id="tabSettings" role="tab" aria-selected="false" aria-controls="settingsPanel"><span class="nav-icon" aria-hidden="true"><svg class="studio-icon"><use href="#studio-settings"/></svg></span><span><b>Einstellungen / Schnittstellen</b><small>Sicherung und Importmöglichkeiten</small></span></button>
     </nav>
     <div class="workspace" id="workspace">
       <section class="tab-panel" id="partsPanel" role="tabpanel" aria-labelledby="tabParts" hidden></section>
       <section class="tab-panel" id="dashboardPanel" role="tabpanel" aria-labelledby="tabDashboard">
-        <div class="panel-heading"><div><h2>Dashboard</h2><p>Bestand, Verbrauch und Hinweise auf einen Blick.</p></div></div>
+        <div class="panel-heading"><div><span class="dashboard-kicker">Werkstattübersicht</span><h2>Dashboard</h2><p>Bestand, Verbrauch und Hinweise auf einen Blick.</p></div><img class="dashboard-art" src="./assets/filament-spool.svg" alt="" aria-hidden="true"></div>
         <div class="dashboard-tabs" role="tablist" aria-label="Dashboard-Bereiche">
           <button type="button" id="dashTabOverview" role="tab" data-dashboard-tab="overview" aria-controls="dashOverview" aria-selected="true">Übersicht</button>
           <button type="button" id="dashTabMaterial" role="tab" data-dashboard-tab="material" aria-controls="dashMaterial" aria-selected="false" tabindex="-1">Material</button>
@@ -226,9 +236,9 @@
         </div>
         <section class="dashboard-view" id="dashOverview" role="tabpanel" aria-labelledby="dashTabOverview">
           <div class="dashboard-kpis" aria-label="Kennzahlen">
-            <article class="dashboard-kpi"><span>Rollen und Gebinde im Lager</span><strong id="statRolls">0</strong><div id="rollTypeSummary"></div></article>
-            <article class="dashboard-kpi"><span>Verfügbarer Bestand</span><strong id="statWeight">0 g</strong><small>Aktuell im Lager</small></article>
-            <article class="dashboard-kpi"><span>Verbrauch laut Verlauf</span><strong id="statConsumed">0 g</strong><small>Aus erfassten Druckaufträgen</small></article>
+            <article class="dashboard-kpi"><div class="kpi-icon" aria-hidden="true"><svg class="studio-icon"><use href="#studio-spool"/></svg></div><span>Rollen und Gebinde im Lager</span><strong id="statRolls">0</strong><div id="rollTypeSummary"></div></article>
+            <article class="dashboard-kpi"><div class="kpi-icon" aria-hidden="true"><svg class="studio-icon"><use href="#studio-layers"/></svg></div><span>Verfügbarer Bestand</span><strong id="statWeight">0 g</strong><small>Aktuell im Lager</small></article>
+            <article class="dashboard-kpi"><div class="kpi-icon" aria-hidden="true"><svg class="studio-icon"><use href="#studio-chart"/></svg></div><span>Verbrauch laut Verlauf</span><strong id="statConsumed">0 g</strong><small>Aus erfassten Druckaufträgen</small></article>
           </div>
           <div class="dashboard-distribution">
             <article class="dashboard-surface"><div class="dashboard-surface-head"><h3>Rollen und Gebinde nach Material</h3><button type="button" data-dashboard-go="material">Details</button></div><div id="dashboardRollPreview"></div></article>
@@ -956,6 +966,7 @@ $('importFile').addEventListener('change', async e => {
   <script src="./calendar-core.js"></script>
   <script src="./calendar-tools.js"></script>
   <script>FilamentCalendarTools.init(FilamentCalendarBridge);</script>
+  <link rel="stylesheet" href="./studio-theme.css">
 </body>
 </html>
 
