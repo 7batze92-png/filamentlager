@@ -44,6 +44,7 @@ window.WorkspaceViews = (() => {
           (job.photos?.length ? '<small>' + job.photos.length + ' Foto(s)</small>' : '') + '</div>' : '') +
         '<div class="workspace-print-footer"><strong>' + cost + '</strong>' +
         '<div class="workshop-actions"><button type="button" class="small-btn" data-workshop-print="' + f.esc(id) + '">Notizen / Fotos</button>' +
+        '<button type="button" class="small-btn" data-check-print="' + f.esc(id) + '">Checkliste</button>' +
         '<button type="button" class="small-btn" data-repeat-job="' + f.esc(id) + '">Wiederholen</button>' +
         '<button type="button" class="small-btn" data-edit-job="' + f.esc(id) + '">Bearbeiten</button></div></div>' + breakdown + '</article>';
     }).join('');

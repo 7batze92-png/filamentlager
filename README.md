@@ -197,3 +197,25 @@ vorgesehen. Bei bereits fälligen Terminen wird eine Uhrzeit kurz nach dem Expor
 verwendet, falls 9 Uhr bereits vorbei ist. Die Kalenderdatei wird nicht automatisch
 aktualisiert. Wiederholte Importe können doppelte Termine erzeugen.
 
+## Persönliche Werkzeuge und Ansichten
+
+Im Dashboard lässt sich über „Ansicht anpassen“ das Farbschema wählen. Zur Auswahl
+stehen Dunkel, Hell und Hoher Kontrast. Die kompakte Ansicht, die Reihenfolge und
+Sichtbarkeit der Dashboard-Kästen werden ebenfalls dort eingestellt. Diese
+Darstellung wird je Browser gespeichert. Unterregister zeigen kleine Symbole.
+
+Geplante und erfasste Drucke haben eine bearbeitbare Checkliste. Unter
+„Filamentlager → Gewichtsverlauf“ erscheinen die beim Wiegen erfassten Brutto-,
+Leer- und Nettowerte je Rolle. Frühere Wägungen werden nicht nachträglich geschätzt.
+Der Materialvergleich unter Statistik verwendet erfasste Druckergebnisse und Kosten.
+
+Unter Druckaufträge lassen sich Projektvorlagen speichern. Eine neue Planung aus
+einer Vorlage übernimmt Stückliste, Zusatzkosten und Druckdaten. Der gewählte Tag
+gilt für alle kopierten Drucke. Es wird kein Material abgebucht.
+
+„Rückgängig“ zeigt bis zu 20 lokal gespeicherte Änderungen. Zusammengehörige
+Bestands- und Druckbuchungen werden gemeinsam zurückgenommen. Sind betroffene
+Daten inzwischen verändert, wird die Rücknahme abgelehnt. Die Historie ist
+browserbezogen und wird nicht synchronisiert. Sehr große Änderungen können wegen
+des begrenzten lokalen Speichers aus der Historie entfallen.
+
