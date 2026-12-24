@@ -81,6 +81,7 @@
         const a = make('a', 'Webseite', 'small-btn'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; actions.append(a);
       }
       actions.append(button('Bearbeiten', () => edit(entry.id)));
+      actions.append(button('Dateiversionen' + (entry.versions?.length ? ' · ' + entry.versions.length : ''), () => window.FilamentInsightsUI?.versions(entry.id)));
       card.append(actions);
       const files = state.files[entry.id];
       if (entry.kind === 'local' && Array.isArray(files) && files.length) {
@@ -232,5 +233,5 @@
   }
   window.addEventListener('hashchange', receiveLink);
   receiveLink();
-  window.FilamentLibraryUI = { edit };
+  window.FilamentLibraryUI = { edit, refresh:render, localFiles:id=>state.files[id]||[], download };
 })();

@@ -37,6 +37,7 @@ window.WorkspaceViews = (() => {
         (job.durationHours ? ' · ' + f.formatDuration(job.durationHours) : '') +
         (project ? ' · Projekt ' + f.esc(project) : '') +
         (job.source === 'gcode' ? ' · ELEGOO G-Code' : '') + '</div>' +
+        ([1,2,3,4,5].includes(Number(job.quality?.rating)) ? '<div class="record-meta">Qualität · ' + Number(job.quality.rating) + ' / 5</div>' : '') +
         '<div class="workspace-materials">' + materials + '</div>' +
         (job.needsImprovement || job.notes || job.nextSteps || job.photos?.length ? '<div class="workshop-print-notes">' +
           (job.needsImprovement ? '<b class="workshop-warning">Verbesserungsbedarf</b>' : '') +
@@ -44,6 +45,7 @@ window.WorkspaceViews = (() => {
           (job.photos?.length ? '<small>' + job.photos.length + ' Foto(s)</small>' : '') + '</div>' : '') +
         '<div class="workspace-print-footer"><strong>' + cost + '</strong>' +
         '<div class="workshop-actions"><button type="button" class="small-btn" data-workshop-print="' + f.esc(id) + '">Notizen / Fotos</button>' +
+        '<button type="button" class="small-btn" data-quality-print="' + f.esc(id) + '">Qualität bewerten</button>' +
         '<button type="button" class="small-btn" data-check-print="' + f.esc(id) + '">Checkliste</button>' +
         '<button type="button" class="small-btn" data-repeat-job="' + f.esc(id) + '">Wiederholen</button>' +
         '<button type="button" class="small-btn" data-edit-job="' + f.esc(id) + '">Bearbeiten</button></div></div>' + breakdown + '</article>';

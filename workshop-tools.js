@@ -341,8 +341,7 @@ window.FilamentWorkshop = (() => {
       esc(s.color || 'Ohne Farbe') + '<br><small>ID ' + esc(String(s.id).slice(-6)) + '</small></div></article>').join('');
     close('workshopLabelsDialog'); window.print();
   }
-  function openScanned() {
-    const id = new URLSearchParams(location.hash.slice(1)).get('rolle');
+  function openScanned(id = new URLSearchParams(location.hash.slice(1)).get('rolle')) {
     if (!id) return;
     const s = app.getSpools().find(item => String(item.id) === id);
     app.openInventory();
@@ -360,7 +359,7 @@ window.FilamentWorkshop = (() => {
       '">Etikett drucken</button></div>' :
       '<p>Dieses Gebinde ist auf diesem Gerät nicht vorhanden. Bitte den Abgleich prüfen.</p>';
     open('workshopScanDialog');
-    history.replaceState(null, '', location.pathname + location.search);
+    if(new URLSearchParams(location.hash.slice(1)).has('rolle'))history.replaceState(null, '', location.pathname + location.search);
   }
   function dialog(id, title, content) {
     const node = document.createElement('dialog'); node.id = id; node.className = 'workshop-dialog';
@@ -480,11 +479,11 @@ window.FilamentWorkshop = (() => {
     window.addEventListener('storage', scheduleCapture);
     setInterval(() => { void queueCapture().catch(() => {}); }, 10000);
     document.addEventListener('visibilitychange', () => { if (document.hidden) void queueCapture().catch(() => {}); });
-    window.addEventListener('hashchange', openScanned);
+    window.addEventListener('hashchange', () => openScanned());
     openScanned();
   }
   function closeButton(id) {
     return '<div class="workshop-actions"><button type="button" class="button" data-workshop-close="' + id + '">Schließen</button></div>';
   }
-  return { init, renderReservations, scheduleCapture };
+  return { init, renderReservations, scheduleCapture, openLabel: id => openScanned(id) };
 })();

@@ -72,7 +72,7 @@
   }
   function mergeSettings(base, local, remote) {
     const b = { ...base }, l = { ...local }, r = { ...remote }, lists = {};
-    for (const field of ['spareParts', 'printLibrary', 'projectTemplates']) {
+    for (const field of ['spareParts', 'printLibrary', 'projectTemplates', 'dashboardWidgets']) {
       if (Array.isArray(l[field]) && Array.isArray(r[field]) && (b[field] === undefined || Array.isArray(b[field]))) {
         const merged = mergeArray(b[field] || [], l[field], r[field]);
         if (!merged) return null;
@@ -110,7 +110,7 @@
     // Ältere App-Versionen kennen diese Listen noch nicht. Ein fehlendes Feld
     // darf sie nicht löschen. Eine leere Liste bleibt eine ausdrückliche Löschung.
     const settingsKey = keys[9], baseSettings = base?.[settingsKey];
-    for (const field of ['printProfiles', 'spareParts', 'printLibrary', 'favoriteProducts', 'projectTemplates']) {
+    for (const field of ['printProfiles', 'spareParts', 'printLibrary', 'favoriteProducts', 'projectTemplates', 'dashboardWidgets']) {
       if (object(baseSettings) && Object.hasOwn(baseSettings, field)) {
         if (object(local[settingsKey]) && !Object.hasOwn(local[settingsKey], field)) {
           local = { ...local, [settingsKey]: { ...local[settingsKey], [field]: baseSettings[field] } };

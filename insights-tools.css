@@ -1,0 +1,27 @@
+.insight-toolbar{margin-top:0}
+.insight-dialog{width:min(760px,calc(100vw - 24px))}
+.insight-stack,.insight-field{display:flex;flex-direction:column;gap:9px;min-width:0}
+.insight-field{gap:4px;font-size:13px;font-weight:650}
+.insight-field :is(input,select,textarea){width:100%;min-width:0;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit}
+.insight-card,.insight-result{border:1px solid var(--line);border-radius:11px;background:var(--panel2);padding:12px;min-width:0}
+.insight-card h3,.insight-card p,.insight-widget p{margin:0 0 6px}
+.insight-scenarios,.insight-widgets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.insight-scenarios>section{display:flex;flex-direction:column;gap:10px}
+.insight-material-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(65px,.45fr);gap:7px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:8px}
+.insight-material-row>button{justify-self:start}
+.insight-inline,.insight-check{display:flex;gap:8px;align-items:center}
+.insight-inline>*{flex:1;min-width:0}
+.insight-check input{width:auto;min-width:0;accent-color:var(--accent)}
+.insight-result{display:flex;flex-direction:column;gap:5px;margin-top:auto}
+.insight-result strong{font-size:20px}
+.insight-warning{color:#efb969;font-weight:700}
+.insight-video{width:100%;max-height:300px;object-fit:contain;background:#10191d;border-radius:10px}
+.insight-video[hidden]{display:none}
+.insight-widgets{margin-top:14px}
+.insight-widgets[hidden]{display:none!important}
+.insight-widget h3{margin:0 0 8px;font-size:16px}
+.insight-widget-line{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:6px;font-size:13px}
+.insight-widget-line span{overflow-wrap:anywhere;min-width:0}
+.insight-widget-line strong{white-space:nowrap}
+@media(max-width:600px){.insight-scenarios,.insight-widgets{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.insight-material-row .insight-field:first-child{grid-column:1/-1}.insight-material-row>button{grid-column:2}}

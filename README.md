@@ -219,3 +219,34 @@ Daten inzwischen verändert, wird die Rücknahme abgelehnt. Die Historie ist
 browserbezogen und wird nicht synchronisiert. Sehr große Änderungen können wegen
 des begrenzten lokalen Speichers aus der Historie entfallen.
 
+## Simulation, Prognose und Qualität
+
+Unter „Druckaufträge → Drucksimulation“ lassen sich zwei Varianten mit Material,
+Drucker und Dauer vergleichen. Die Rechnung verwendet die gespeicherten Kosten
+und verändert keinen Bestand. Die Verbrauchsprognose unter Statistik schätzt
+den Zeitpunkt des Mindestbestands aus den erfassten Verbrauchsdaten. Geplante
+Mengen werden separat angezeigt. Kurze Zeiträume ergeben unsichere Schätzungen.
+
+Erfasste Drucke können mit einer Bewertung von 1 bis 5, Beobachtungen und einer
+Notiz versehen werden. Die Auswertung ist über „Druckqualität“ erreichbar.
+
+## Dateiversionen und QR-Schnellzugriff
+
+In der Druckbibliothek verwaltet „Dateiversionen“ Namen, Notizen, Quelllinks und
+eine bevorzugte Version. Die Angaben werden beim aktivierten Abgleich synchronisiert.
+Die eigentlichen Druckdateien bleiben auf dem jeweiligen Gerät. Bei verbundenem
+Bibliotheksordner können eindeutige Dateinamen lokal heruntergeladen werden.
+
+„QR scannen“ im Dashboard oder Materiallager liest bestehende Rollen-Etiketten
+über die Kamera, ein Bild oder einen eingefügten Link. Die Kamera benötigt eine
+Freigabe und einen sicheren Browserkontext. Die Bilder werden lokal verarbeitet.
+Die QR-Erkennung nutzt jsQR 1.4.0 unter Apache-2.0, siehe `jsQR-LICENSE.txt`
+und https://github.com/cozmo/jsQR.
+
+## Eigene Dashboard-Widgets
+
+Unter „Dashboard → Widgets anpassen“ lassen sich bis zu acht Widgets hinzufügen,
+umbenennen und sortieren. Verfügbare Inhalte umfassen Planungen, Bestand,
+Prognose, Verbrauch, Qualität und Projekte. Die Konfiguration wird mit den
+Einstellungen synchronisiert.
+
