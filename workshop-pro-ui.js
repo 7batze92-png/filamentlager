@@ -50,9 +50,36 @@
     }
     nav.prepend(toggle);setCompact();
   }
-  const spoolArt='<svg viewBox="0 0 64 48" aria-hidden="true"><defs><linearGradient id="proThread" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".42" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".48"/></linearGradient></defs><path class="pro-spool-back" d="M47 4c9 0 14 9 14 20s-5 20-14 20l-4-3V7z"/><path class="pro-thread" d="M16 9l31-5c8 2 12 10 12 20s-4 18-12 20l-31-5z"/><path fill="url(#proThread)" d="M16 9l31-5c8 2 12 10 12 20s-4 18-12 20l-31-5z"/><g class="pro-thread-lines"><path d="M23 13l26-5M24 18l29-5M25 23l30-4M25 28l30-3M24 33l29-3M23 38l26-4"/></g><ellipse class="pro-flange" cx="16" cy="24" rx="13" ry="20"/><ellipse class="pro-hub" cx="16" cy="24" rx="6" ry="10"/><ellipse fill="#18242b" stroke="#b6c4ca" cx="16" cy="24" rx="2.5" ry="4.5"/></svg>';
-  const bottleArt='<svg viewBox="0 0 64 48" aria-hidden="true"><path class="pro-flange" d="M23 3h18v8l5 5v25q0 4-5 4H23q-5 0-5-4V16l5-5z"/><path class="pro-thread" d="M20 21h24v17H20z"/><path class="pro-hub" d="M23 3h18v7H23z"/></svg>';
-  let artId=0;
+  const colorDialog=el('dialog','pro-color-dialog');
+  colorDialog.setAttribute('aria-labelledby','proColorTitle');
+  const colorTitle=el('h2');colorTitle.id='proColorTitle';
+  const colorValue=el('p','pro-color-value'),colorSample=el('div','pro-color-sample');
+  const colorFrame=el('div','pro-color-frame');colorFrame.append(colorSample);
+  const colorHelp=el('p','pro-color-help','Die Bildschirmfarbe ist eine Vorschau. Glanz, Transparenz und Beleuchtung können die tatsächliche Farbe verändern.');
+  const colorActions=el('div','pro-color-actions'),closeColor=el('button','button','Schließen');closeColor.type='button';
+  closeColor.addEventListener('click',()=>colorDialog.close());colorActions.append(closeColor);
+  const surround=el('div','pro-color-surround');surround.setAttribute('role','group');surround.setAttribute('aria-label','Umgebung der Farbprobe');
+  for(const [key,name] of [['neutral','Neutral'],['light','Hell'],['dark','Dunkel']]){
+    const b=el('button','small-btn',name);b.type='button';b.dataset.surround=key;
+    b.setAttribute('aria-pressed',String(key==='neutral'));
+    b.addEventListener('click',()=>{colorFrame.dataset.surround=key;
+      surround.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+    surround.append(b);
+  }
+  colorFrame.dataset.surround='neutral';
+  colorDialog.append(colorTitle,colorValue,colorFrame,surround,colorHelp,colorActions);document.body.append(colorDialog);
+  function showColor(s,hex){
+    colorTitle.textContent=s.color||'Ohne Farbname';colorValue.textContent=hex;
+    colorSample.style.backgroundColor=hex;
+    colorFrame.dataset.surround='neutral';
+    surround.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.surround==='neutral')));
+    if(!colorDialog.open)colorDialog.showModal();
+  }
+  function colorBrightness(hex){
+    const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+    const light=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+    return light<.18?'dunkel':light>.65?'hell':'mittelhell';
+  }
   function enhanceCards(){
     const grid=$('grid');if(!grid)return;
     const {spools}=app.state(),byKey=new Map();
@@ -62,7 +89,18 @@
       if(!s||card.querySelector('.pro-fill'))continue;
       const rolls=byKey.get(app.productKey(s))||[s],stock=rolls.reduce((n,r)=>n+Math.max(0,Number(r.currentWeight)||0),0);
       const nominal=rolls.reduce((n,r)=>n+(Number(r.nominalWeight)||1000),0),pct=Math.min(100,Math.max(0,stock/nominal*100));
-      const swatch=card.querySelector('.swatch');if(swatch){swatch.classList.add('pro-swatch');swatch.innerHTML=app.isResin(s)?bottleArt:spoolArt.replaceAll('proThread','proThread'+(++artId))}
+      const line=card.querySelector('.color-line');
+      if(line){
+        const hex=/^#[0-9a-f]{6}$/i.test(s.swatch||'')?s.swatch.toUpperCase():'';
+        const chip=el('button','pro-color-chip');chip.type='button';
+        chip.setAttribute('aria-label',hex?'Farbprobe für '+(s.color||'Material')+' vergrößern':'Kein Farbwert gespeichert');
+        chip.disabled=!hex;chip.title=hex?'Farbprobe vergrößern':'Farbwert fehlt';
+        if(hex){chip.style.backgroundColor=hex;chip.addEventListener('click',()=>showColor(s,hex))}
+        const label=el('span','pro-color-label'),name=el('strong','',s.color||'Ohne Farbname');
+        label.append(name,el('small','',hex?hex+' · '+colorBrightness(hex):'Farbwert fehlt'));
+        if(s.shoreHardness)label.append(el('small','','Shore '+s.shoreHardness));
+        line.replaceChildren(chip,label);
+      }
       const bar=el('span','pro-fill');bar.setAttribute('role','img');bar.setAttribute('aria-label','Füllstand '+number(pct)+' Prozent');
       const fill=el('i');fill.style.width=pct+'%';bar.append(fill);
       card.querySelector('.remain')?.append(bar);
