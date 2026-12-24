@@ -48,6 +48,15 @@ window.createInventoryInsights = function (ctx) {
     getShopping().push(entry); return entry;
   }
   function persist() { saveShopping(); renderShopping(); }
+  // Ein Vorschlag wird nur auf die Einkaufsliste gesetzt. Der Bestand bleibt unverändert.
+  function addSuggested(key, packages) {
+    const product=products().get(key); if(!product)return false;
+    const id=crypto.randomUUID();
+    getShopping().push({id,productKey:key,shoppingKey:key+'|suggest:'+id,label:product.label,
+      packages:count(packages),manual:true,ordered:false,hidden:false});
+    persist();showNotice('Vorschlag zur Einkaufsliste hinzugefügt');return true;
+  }
+  window.FilamentShoppingBridge={addSuggested,entries:getShopping};
   function renderShopping() {
     const box = el('shoppingList'); if (!box) return;
     // Nach dem Auffüllen gilt ein ausgeblendeter oder bestellter Vorschlag nicht für den nächsten Engpass.
