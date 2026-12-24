@@ -930,7 +930,7 @@ $('importFile').addEventListener('change', async e => {
   <script>WorkspaceViews.init();DashboardUI.init();</script>
 <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=66').catch(() => {}));
     }
   </script>
   <script src="./sync-core.js"></script>
@@ -978,9 +978,9 @@ $('importFile').addEventListener('change', async e => {
   <script src="./jsQR.js"></script>
   <script src="./insights-core.js"></script>
   <script src="./insights-tools.js"></script>
-  <link rel="stylesheet" href="./workshop-pro.css">
+  <link rel="stylesheet" href="./workshop-pro.css?v=66">
   <script src="./workshop-pro-core.js"></script>
-  <script src="./workshop-pro-ui.js"></script>
+  <script src="./workshop-pro-ui.js?v=66"></script>
 </body>
 </html>
 
