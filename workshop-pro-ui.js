@@ -50,36 +50,6 @@
     }
     nav.prepend(toggle);setCompact();
   }
-  const colorDialog=el('dialog','pro-color-dialog');
-  colorDialog.setAttribute('aria-labelledby','proColorTitle');
-  const colorTitle=el('h2');colorTitle.id='proColorTitle';
-  const colorValue=el('p','pro-color-value'),colorSample=el('div','pro-color-sample');
-  const colorFrame=el('div','pro-color-frame');colorFrame.append(colorSample);
-  const colorHelp=el('p','pro-color-help','Die Bildschirmfarbe ist eine Vorschau. Glanz, Transparenz und Beleuchtung können die tatsächliche Farbe verändern.');
-  const colorActions=el('div','pro-color-actions'),closeColor=el('button','button','Schließen');closeColor.type='button';
-  closeColor.addEventListener('click',()=>colorDialog.close());colorActions.append(closeColor);
-  const surround=el('div','pro-color-surround');surround.setAttribute('role','group');surround.setAttribute('aria-label','Umgebung der Farbprobe');
-  for(const [key,name] of [['neutral','Neutral'],['light','Hell'],['dark','Dunkel']]){
-    const b=el('button','small-btn',name);b.type='button';b.dataset.surround=key;
-    b.setAttribute('aria-pressed',String(key==='neutral'));
-    b.addEventListener('click',()=>{colorFrame.dataset.surround=key;
-      surround.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
-    surround.append(b);
-  }
-  colorFrame.dataset.surround='neutral';
-  colorDialog.append(colorTitle,colorValue,colorFrame,surround,colorHelp,colorActions);document.body.append(colorDialog);
-  function showColor(s,hex){
-    colorTitle.textContent=s.color||'Ohne Farbname';colorValue.textContent=hex;
-    colorSample.style.backgroundColor=hex;
-    colorFrame.dataset.surround='neutral';
-    surround.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.surround==='neutral')));
-    if(!colorDialog.open)colorDialog.showModal();
-  }
-  function colorBrightness(hex){
-    const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
-    const light=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
-    return light<.18?'dunkel':light>.65?'hell':'mittelhell';
-  }
   function enhanceCards(){
     const grid=$('grid');if(!grid)return;
     const {spools}=app.state(),byKey=new Map();
@@ -92,12 +62,12 @@
       const line=card.querySelector('.color-line');
       if(line){
         const hex=/^#[0-9a-f]{6}$/i.test(s.swatch||'')?s.swatch.toUpperCase():'';
-        const chip=el('button','pro-color-chip');chip.type='button';
-        chip.setAttribute('aria-label',hex?'Farbprobe für '+(s.color||'Material')+' vergrößern':'Kein Farbwert gespeichert');
-        chip.disabled=!hex;chip.title=hex?'Farbprobe vergrößern':'Farbwert fehlt';
-        if(hex){chip.style.backgroundColor=hex;chip.addEventListener('click',()=>showColor(s,hex))}
+        const chip=el('span','pro-color-chip'),sample=el('span','pro-color-sample');
+        chip.setAttribute('aria-hidden','true');
+        if(hex)sample.style.backgroundColor=hex;else chip.classList.add('pro-color-missing');
+        chip.append(sample);
         const label=el('span','pro-color-label'),name=el('strong','',s.color||'Ohne Farbname');
-        label.append(name,el('small','',hex?hex+' · '+colorBrightness(hex):'Farbwert fehlt'));
+        label.append(name);
         if(s.shoreHardness)label.append(el('small','','Shore '+s.shoreHardness));
         line.replaceChildren(chip,label);
       }
