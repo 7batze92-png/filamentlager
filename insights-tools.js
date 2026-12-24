@@ -89,6 +89,16 @@
     modal('Verbrauchsprognose','Schätzung bis zum Mindestbestand aus erfassten Verbräuchen. Planmengen werden separat gezeigt.',stack(field('Beobachtungszeitraum',period),list));
   }
   const issues=['Haftung','Schichtversatz','Stringing','Oberfläche','Maßhaltigkeit','Stützen','Sonstiges'];
+  function saveQuality(id,value){
+    const group=app.state().jobs.filter(j=>(j.printId||j.id)===id);if(!group.length)return false;
+    const previous=group.map(j=>j.quality);
+    for(const j of group){if(value)j.quality=value;else delete j.quality}
+    try{app.saveJobs();renderWidgets();return true}
+    catch{
+      group.forEach((j,i)=>{if(previous[i]===undefined)delete j.quality;else j.quality=previous[i]});
+      notify('Bewertung konnte nicht gespeichert werden.');return false;
+    }
+  }
   function quality(id){
     const s=app.state(),group=s.jobs.filter(j=>(j.printId||j.id)===id);if(!group.length)return;
     const q=group.find(j=>j.quality)?.quality||{},rating=select([['','Keine Bewertung'],...[1,2,3,4,5].map(n=>[String(n),n+' / 5'])],String(q.rating||'')),
@@ -98,17 +108,87 @@
     modal('Druckqualität bewerten',group[0].name||'Druckauftrag',stack(field('Gesamtbewertung',rating),
       el('strong',{text:'Beobachtungen'}),checks,field('Notiz',note)),['Bewertung speichern',()=>{
       const value=rating.value?{rating:Number(rating.value),issues:boxes.filter(([,b])=>b.checked).map(([t])=>t),note:note.value.trim(),at:new Date().toISOString()}:null;
-      for(const j of group){if(value)j.quality=value;else delete j.quality}
-      app.saveJobs();renderWidgets();dialog.close();notify('Druckbewertung gespeichert');
+      if(saveQuality(id,value)){dialog.close();notify('Druckbewertung gespeichert')}
     }]);
   }
-  function qualityOverview(){
-    const rows=c.qualityRows(app.state().jobs),rated=rows.filter(r=>r.quality?.rating),list=stack();
-    list.append(el('p',{text:rated.length?rated.length+' Bewertungen · Ø '+num(rated.reduce((n,r)=>n+Number(r.quality.rating),0)/rated.length)+' / 5':'Noch keine Bewertungen.'}));
-    for(const r of rows)list.append(el('div',{class:'personal-line'},el('strong',{text:r.name}),
-      el('small',{text:(r.date||'Datum fehlt')+' · '+(r.quality?.rating?r.quality.rating+'/5':'Unbewertet')}),
-      btn('Bewerten',()=>quality(r.id))));
-    modal('Druckqualität','Bewertungen deiner erfassten Drucke.',list);
+  function qualityOverview(initialId=''){
+    if(typeof initialId!=='string')initialId='';
+    const rows=c.qualityRows(app.state().jobs),drafts=new Map(),dirty=new Set(),expanded=new Set(),list=stack(),
+      summary=el('p',{class:'quality-summary','aria-live':'polite'}),status=el('p',{class:'quality-feedback','aria-live':'polite'}),
+      filter=select([['unrated','Unbewertet'],['all','Alle Drucke'],['rated','Bewertet']],initialId?'all':'unrated'),
+      search=input('','search',{placeholder:'Druck suchen …'});
+    const draftFor=r=>{
+      if(!drafts.has(r.id))drafts.set(r.id,{rating:Number(r.quality?.rating)||0,issues:[...(r.quality?.issues||[])],note:r.quality?.note||''});
+      return drafts.get(r.id);
+    };
+    const visible=()=>rows.filter(r=>(filter.value==='all'||(filter.value==='rated')===Boolean(r.quality?.rating))&&
+      [r.name,r.date,r.printer].join(' ').toLocaleLowerCase('de').includes(search.value.trim().toLocaleLowerCase('de')));
+    function updateSummary(){
+      const rated=rows.filter(r=>r.quality?.rating),avg=rated.length?num(rated.reduce((n,r)=>n+Number(r.quality.rating),0)/rated.length):'';
+      summary.textContent=rated.length+' bewertet · '+(rows.length-rated.length)+' offen'+(rated.length?' · Ø '+avg+' / 5':'');
+    }
+    function saveRow(r,next){
+      const d=draftFor(r);if(!d.rating){status.textContent='Bitte zuerst 1 bis 5 Punkte wählen.';return}
+      const value={rating:d.rating,issues:[...d.issues],note:d.note.trim(),at:new Date().toISOString()};
+      const before=visible(),index=before.findIndex(x=>x.id===r.id),following=before.slice(index+1).find(x=>x.id!==r.id);
+      if(!saveQuality(r.id,value))return;
+      const top=dialog.scrollTop;r.quality=value;dirty.delete(r.id);status.textContent='Bewertung für „'+r.name+'“ gespeichert.';
+      render();dialog.scrollTop=top;
+      const target=next&&following?following.id:r.id;
+      const card=[...list.children].find(n=>n.dataset.qualityId===target);
+      if(card){card.scrollIntoView({block:'nearest'});if(next)card.querySelector('.quality-score button')?.focus({preventScroll:true})}
+      else if(next)status.scrollIntoView({block:'nearest'});
+    }
+    function render(){
+      updateSummary();list.replaceChildren();const shown=visible();
+      if(!shown.length)list.append(el('p',{text:filter.value==='unrated'?'Keine unbewerteten passenden Drucke.':'Keine passenden Drucke.'}));
+      for(const r of shown){
+        const d=draftFor(r),score=el('div',{class:'quality-score','aria-label':'Bewertung von 1 bis 5'}),
+          card=el('article',{class:'quality-card', 'data-quality-id':r.id},el('strong',{text:r.name}),
+            el('small',{text:[r.date||'Datum fehlt',r.printer,r.quality?.rating?'Gespeichert · '+r.quality.rating+'/5':'Unbewertet'].filter(Boolean).join(' · ')}));
+        function paint(){
+          score.replaceChildren();
+          for(let n=1;n<=5;n++){
+            const b=btn(String(n),()=>{d.rating=n;dirty.add(r.id);paint();score.children[n-1]?.focus({preventScroll:true})},'quality-score-button');
+            b.setAttribute('aria-pressed',String(d.rating===n));b.setAttribute('aria-label',n+' von 5 Punkten');score.append(b);
+          }
+        }paint();
+        const details=el('details',{class:'quality-details'},el('summary',{text:'Beobachtungen und Notiz'})),checks=stack();
+        for(const issue of issues){
+          const box=input('','checkbox');box.checked=d.issues.includes(issue);
+          box.onchange=()=>{d.issues=box.checked?[...d.issues,issue]:d.issues.filter(x=>x!==issue);dirty.add(r.id)};
+          checks.append(el('label',{class:'insight-check'},box,issue));
+        }
+        const note=el('textarea',{rows:3,maxlength:1500,placeholder:'Was möchtest du verbessern?'});note.value=d.note;
+        note.oninput=()=>{d.note=note.value;dirty.add(r.id)};
+        if(expanded.has(r.id)||d.issues.length||d.note)details.open=true;
+        details.ontoggle=()=>{if(details.open)expanded.add(r.id);else expanded.delete(r.id)};
+        details.append(checks,field('Notiz',note));
+        const actions=el('div',{class:'quality-actions'},
+          btn('Speichern',()=>saveRow(r,false)),btn('Speichern & weiter',()=>saveRow(r,true),'button primary'));
+        if(r.quality?.rating)actions.prepend(btn('Bewertung entfernen',()=>{
+          if(!confirm('Diese Bewertung entfernen?')||!saveQuality(r.id,null))return;
+          r.quality=null;drafts.delete(r.id);dirty.delete(r.id);const top=dialog.scrollTop;
+          status.textContent='Bewertung entfernt.';render();dialog.scrollTop=top;
+        }));
+        card.append(score,details,actions);
+        list.append(card);
+      }
+    }
+    filter.onchange=render;search.oninput=render;render();
+    modal('Druckqualität','Mehrere Drucke direkt in der Liste bewerten. Jede Bewertung wird einzeln gespeichert.',
+      stack(summary,el('div',{class:'quality-filters'},field('Anzeigen',filter),field('Suche',search)),status,list));
+    const canClose=()=>!dirty.size||confirm('Es gibt ungespeicherte Bewertungen. Fenster trotzdem schließen?');
+    const close=dialog.querySelector('footer button');close.replaceWith(btn('Schließen',()=>{if(canClose())dialog.close()}));
+    const header=dialog.querySelector('header');header.classList.add('quality-header');
+    header.append(btn('Schließen',()=>{if(canClose())dialog.close()}));
+    const cancel=e=>{if(!canClose())e.preventDefault()};
+    dialog.addEventListener('cancel',cancel);
+    dialog.addEventListener('close',()=>dialog.removeEventListener('cancel',cancel),{once:true});
+    if(initialId){
+      const card=[...list.children].find(n=>n.dataset.qualityId===initialId);
+      if(card){card.scrollIntoView({block:'nearest'});card.querySelector('.quality-score button')?.focus({preventScroll:true})}
+    }
   }
   function versions(id){
     const lib=window.FilamentLibraryBridge,ui=window.FilamentLibraryUI,entry=lib?.entries().find(e=>e.id===id);
@@ -287,7 +367,7 @@
   $('dashOverview')?.append(widgetHost);
   document.addEventListener('click',e=>{
     const q=e.target.closest('[data-quality-print]'),v=e.target.closest('[data-library-versions]');
-    if(q)quality(q.dataset.qualityPrint);if(v)versions(v.dataset.libraryVersions);
+    if(q)qualityOverview(q.dataset.qualityPrint);if(v)versions(v.dataset.libraryVersions);
     if(e.target.closest('#tabDashboard'))setTimeout(renderWidgets,0);
   });
   window.addEventListener('filament-workbench-change',renderWidgets);

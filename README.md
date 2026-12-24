@@ -229,6 +229,9 @@ Mengen werden separat angezeigt. Kurze Zeiträume ergeben unsichere Schätzungen
 
 Erfasste Drucke können mit einer Bewertung von 1 bis 5, Beobachtungen und einer
 Notiz versehen werden. Die Auswertung ist über „Druckqualität“ erreichbar.
+In der Übersicht lassen sich mehrere Drucke nacheinander bewerten. Die Filter
+zeigen offene, bewertete oder alle Drucke. „Speichern & weiter“ führt zum nächsten
+Eintrag, während das Fenster geöffnet bleibt.
 
 ## Dateiversionen und QR-Schnellzugriff
 
