@@ -1,4 +1,4 @@
-const CACHE_NAME = 'filamentlager-pwa-v59';
+const CACHE_NAME = 'filamentlager-pwa-v60';
 const APP_FILES = [
   './',
   './index.html',
@@ -26,6 +26,9 @@ const APP_FILES = [
   './dashboard-ui.js',
   './dashboard-ui.css',
   './studio-theme.css',
+  './studio-sections.css',
+  './studio-sections.js',
+  './assets/section-illustrations.svg',
   './assets/filament-spool.svg',
   './price-comparison.js',
   './sync-core.js',
