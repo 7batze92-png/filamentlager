@@ -55,8 +55,8 @@ window.createStatisticsUI = function (ctx) {
   }
   function group(jobs) {
     const types=new Map(), spools=new Map(), quantities=new Map(), prints=new Map();
-    let total=0,material=0,machine=0,electricity=0,unallocated=0,missingCost=0,inconsistent=false;
-    const components={material:false,machine:false,electricity:false};
+    let total=0,material=0,machine=0,electricity=0,post=0,unallocated=0,missingCost=0,inconsistent=false;
+    const components={material:false,machine:false,electricity:false,post:false};
     jobs.forEach((j,i)=>{
       const unit=jobUnit(j), q=jobQuantity(j), key=printKey(j,i);
       prints.set(key,(prints.get(key)||false)||j.result==='failed');
@@ -74,15 +74,16 @@ window.createStatisticsUI = function (ctx) {
       components.material ||= known(j.materialCost);
       components.machine ||= known(j.machineCost);
       components.electricity ||= known(j.electricityCost);
+      const a=number(j.advanced?.postCost);components.post ||= known(j.advanced?.postCost);
       const hasComponents=known(j.materialCost)||known(j.machineCost)||known(j.electricityCost);
       const cost=known(j.cost)?Number(j.cost):(hasComponents?m+p+e:0);
       if(!known(j.cost))missingCost++;
-      total+=cost;material+=m;machine+=p;electricity+=e;
-      if(cost+0.02<m+p+e)inconsistent=true;
-      unallocated+=Math.max(0,cost-m-p-e);
+      total+=cost;material+=m;machine+=p;electricity+=e;post+=a;
+      if(cost+0.02<m+p+e+a)inconsistent=true;
+      unallocated+=Math.max(0,cost-m-p-e-a);
     });
     return {types:[...types.values()],spools:[...spools.values()],quantities,prints,
-      failed:[...prints.values()].filter(Boolean).length,total,material,machine,electricity,unallocated,missingCost,inconsistent,components};
+      failed:[...prints.values()].filter(Boolean).length,total,material,machine,electricity,post,unallocated,missingCost,inconsistent,components};
   }
   const units=['g','ml'];
   const empty=message=>'<div class="stats-empty">'+esc(message)+'</div>';
@@ -104,7 +105,7 @@ window.createStatisticsUI = function (ctx) {
   function costBreakdown(d) {
     if(!d.prints.size)return empty('Noch keine Kosten im gewählten Zeitraum.');
     const parts=[['Material',d.material,'material'],['Maschine',d.machine,'machine'],
-      ['Strom',d.electricity,'energy'],['Nicht aufgeteilt',d.unallocated,'unknown']];
+      ['Strom',d.electricity,'energy'],['Nacharbeit',d.post,'post'],['Nicht aufgeteilt',d.unallocated,'unknown']];
     const bar=!d.inconsistent&&d.total>0?'<div class="stats-cost-bar" aria-hidden="true">'+parts.map(([,v,c])=>
       '<span class="'+c+'" style="width:'+Math.min(100,100*v/d.total)+'%"></span>').join('')+'</div>':'';
     return bar+'<div class="stats-cost-list">'+parts.filter((p,i)=>i<3||p[1]>0).map(([label,v,c])=>

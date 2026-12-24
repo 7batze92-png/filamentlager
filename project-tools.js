@@ -57,7 +57,8 @@ window.createProjectTools = function (ctx) {
     const machine = printer ? machineCostFor(printer.id, hours) : 0;
     const energy = printerTools.energy(printer, hours, materials);
     if (!energy.configured) incomplete = true;
-    return { material, machine, electricity: energy.cost, total: material + machine + energy.cost,
+    const post = number(plan.advanced?.postCost);
+    return { material, machine, electricity: energy.cost, post, total: material + machine + energy.cost + post,
       incomplete, items, hours };
   }
   function actualEstimate(print) {
@@ -66,7 +67,7 @@ window.createProjectTools = function (ctx) {
       if (j.cost == null || !Number.isFinite(Number(j.cost))) incomplete = true;
       else total += number(j.cost);
       machine += number(j.machineCost); electricity += number(j.electricityCost);
-      material += j.materialCost == null ? Math.max(0, number(j.cost)-number(j.machineCost)-number(j.electricityCost)) : number(j.materialCost);
+      material += j.materialCost == null ? Math.max(0, number(j.cost)-number(j.machineCost)-number(j.electricityCost)-number(j.advanced?.postCost)) : number(j.materialCost);
     }
     return { total, material, machine, electricity, incomplete };
   }

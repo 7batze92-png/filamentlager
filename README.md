@@ -253,3 +253,21 @@ umbenennen und sortieren. Verfügbare Inhalte umfassen Planungen, Bestand,
 Prognose, Verbrauch, Qualität und Projekte. Die Konfiguration wird mit den
 Einstellungen synchronisiert.
 
+
+## Druckauswertung und Nacharbeit
+
+Beim Planen und Erfassen können Stückzahl, Nacharbeitszeit und Stundensatz
+eingetragen werden. Die Nacharbeitskosten fließen einmal in die Auftrags- und
+Projektkosten ein. Die Stückkosten ergeben sich aus den Gesamtkosten und der
+Stückzahl.
+
+Beim Übernehmen eines Plans bleibt eine Momentaufnahme der Schätzung erhalten.
+In der Druckauswertung stehen geplante und tatsächliche Dauer, Material und
+Kosten gegenüber. Für erfasste Drucke können Fehlerursachen sowie mehrere
+Soll- und Istmaße mit Toleranz dokumentiert werden. Die Statistik zeigt die
+Fehlerursachen, Maßprüfungen und Planvergleiche für den gesamten Verlauf.
+
+Reicht die ausgewählte Rolle nicht, kann die App passende weitere Rollen
+desselben Produkts vorschlagen. Erst nach Auswahl der Aufteilung und Bestätigung
+des Druckauftrags wird Bestand abgezogen. Beim Löschen werden die gebuchten
+Mengen den jeweiligen Rollen gutgeschrieben.

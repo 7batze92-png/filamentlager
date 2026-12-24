@@ -25,10 +25,10 @@ window.WorkspaceViews = (() => {
       const machine = knownCosts.reduce((sum, j) => sum + (Number(j.machineCost) || 0), 0);
       const electricity = knownCosts.reduce((sum, j) => sum + (Number(j.electricityCost) || 0), 0);
       const breakdown = knownCosts.length ? '<details class="workspace-cost-detail"><summary>Kostenaufteilung</summary>' +
-        '<div>Material · ' + f.money(Math.max(0, total - machine - electricity)) + '</div>' +
-        '<div>Maschine · ' + f.money(machine) + '</div><div>Strom · ' + f.money(electricity) + '</div></details>' : '';
+        '<div>Material · ' + f.money(Math.max(0, total - machine - electricity - (Number(job.advanced?.postCost)||0))) + '</div>' +
+        '<div>Maschine · ' + f.money(machine) + '</div><div>Strom · ' + f.money(electricity) + '</div><div>Nacharbeit · '+f.money(Number(job.advanced?.postCost)||0)+'</div></details>' : '';
       const project = f.projectLabel(job.projectId);
-      return '<article class="record-card workspace-print-card" data-result="' + (failed ? 'failed' : 'success') + '">' +
+      return '<article class="record-card workspace-print-card" data-print-id="'+f.esc(id)+'" data-result="' + (failed ? 'failed' : 'success') + '">' +
         '<div class="workspace-card-heading"><h3>' + f.esc(job.name || 'Druckauftrag') + '</h3>' +
         '<span class="workspace-status ' + (failed ? 'failed' : 'success') + '">' +
         (failed ? 'Fehlgeschlagen' : 'Erfolgreich') + '</span></div>' +
