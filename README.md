@@ -283,3 +283,7 @@ werden. Erst das Erfassen bucht Material ab.
 Die App speichert und synchronisiert nur den Dateinamen und Dateiangaben sowie
 den optionalen Link. Die eigentliche Modelldatei bleibt auf dem Gerät. Verbrauch
 und Dauer werden aus STL und 3MF nicht automatisch berechnet.
+
+Die Dateiauswahl für Modelle zeigt auf Mobilgeräten alle Dateien an, damit
+unbekannte 3MF-Dateitypen im Dateiauswahldialog auswählbar bleiben. Alternativ
+kann der Modell- oder Dateiname direkt eingegeben werden.
