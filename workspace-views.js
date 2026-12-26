@@ -38,6 +38,7 @@ window.WorkspaceViews = (() => {
         (project ? ' · Projekt ' + f.esc(project) : '') +
         (job.source === 'gcode' ? ' · ELEGOO G-Code' : '') + '</div>' +
         ([1,2,3,4,5].includes(Number(job.quality?.rating)) ? '<div class="record-meta">Qualität · ' + Number(job.quality.rating) + ' / 5</div>' : '') +
+        (job.modelRef?.name?'<div class="record-meta">Modell · '+f.esc(job.modelRef.name)+'</div>':'') +
         '<div class="workspace-materials">' + materials + '</div>' +
         (job.needsImprovement || job.notes || job.nextSteps || job.photos?.length ? '<div class="workshop-print-notes">' +
           (job.needsImprovement ? '<b class="workshop-warning">Verbesserungsbedarf</b>' : '') +

@@ -271,3 +271,15 @@ Reicht die ausgewählte Rolle nicht, kann die App passende weitere Rollen
 desselben Produkts vorschlagen. Erst nach Auswahl der Aufteilung und Bestätigung
 des Druckauftrags wird Bestand abgezogen. Beim Löschen werden die gebuchten
 Mengen den jeweiligen Rollen gutgeschrieben.
+
+### Mobile Druckplanung mit STL und 3MF
+
+Im Dialog „Druck planen“ kann optional ein STL- oder 3MF-Modell ausgewählt und
+ein Weblink hinterlegt werden. Verbrauch in g oder ml, Druckdauer und Drucker
+lassen sich manuell als Schätzung eintragen. Ohne zugeordnete Rolle bleibt der
+Plan ein Entwurf. Die Angaben können später ergänzt und beim Erfassen übernommen
+werden. Erst das Erfassen bucht Material ab.
+
+Die App speichert und synchronisiert nur den Dateinamen und Dateiangaben sowie
+den optionalen Link. Die eigentliche Modelldatei bleibt auf dem Gerät. Verbrauch
+und Dauer werden aus STL und 3MF nicht automatisch berechnet.

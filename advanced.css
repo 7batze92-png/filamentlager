@@ -14,3 +14,5 @@
 .adv-stat-body h4{margin:16px 0 4px}.adv-stat-body ul{margin:4px 0;padding-left:22px}
 [hidden].adv-allocation{display:none!important}
 .stats-dot.post,.stats-cost-bar .post{background:#d59bee}
+
+.model-plan-box{border:1px solid var(--border,#405064);border-radius:12px;padding:12px;gap:8px}.model-plan-box small{color:var(--muted,#aabaca);line-height:1.45}.model-plan-box input{min-width:0;max-width:100%}.model-plan-box [hidden]{display:none!important}
