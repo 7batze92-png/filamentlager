@@ -171,9 +171,9 @@ window.createInventoryInsights = function (ctx) {
     const cards=[];
     for (const group of groups.values()) {
       const n=group.prints.length;
-      let failed=0,hours=0,kWh=0,total=0,machine=0,electricity=0,missingTime=0,missingEnergy=0,missingCost=0,missingMachine=0,missingElectricity=0;
+      let failed=0,partial=0,hours=0,kWh=0,total=0,machine=0,electricity=0,missingTime=0,missingEnergy=0,missingCost=0,missingMachine=0,missingElectricity=0;
       for (const entries of group.prints) {
-        if (entries.some(j=>j.result==='failed')) failed++;
+        if (entries.some(j=>j.result==='failed')) failed++;else if(entries.some(j=>j.result==='partial'))partial++;
         const duration=Math.max(...entries.map(j=>{
           const hours=num(j.durationHours), minutes=Math.round(hours*60)/60;
           return Math.abs(hours-minutes)<=0.00005001?minutes:hours;
@@ -191,7 +191,7 @@ window.createInventoryInsights = function (ctx) {
       }
       const metric=(title,value)=>'<div><span>'+title+'</span><strong>'+value+'</strong></div>';
       const costText=(value,missing)=>missing?(value?money(value)+' · unvollständig':'—'):money(value);
-      cards.push('<details class="record-card printer-stat-card stats-printer-detail"><summary><span>'+esc(group.label)+'</span><small>'+n+' '+(n===1?'Druck':'Drucke')+' · '+failed+' fehlgeschlagen</small></summary>'+
+      cards.push('<details class="record-card printer-stat-card stats-printer-detail"><summary><span>'+esc(group.label)+'</span><small>'+n+' '+(n===1?'Druck':'Drucke')+' · '+failed+' fehlgeschlagen · '+partial+' teilweise gedruckt</small></summary>'+
         '<div class="printer-metrics">'+metric('Drucke',n)+metric('Fehldrucke',failed+(n?' · '+(100*failed/n).toLocaleString('de-DE',{maximumFractionDigits:1})+' %':''))+
         metric('Betriebszeit gesamt',group.printer?formatOperatingHours(operatingHours(group.printer.id)):'—')+
         metric('Erfasste Druckzeit',formatOperatingHours(hours)+(missingTime?' · unvollständig':''))+

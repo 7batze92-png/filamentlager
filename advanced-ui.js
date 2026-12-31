@@ -66,11 +66,11 @@
     if(list.length&&B.estimate){
       const h=Math.max(0,Number($(kind+'DurationHours').value)||0)+Math.max(0,Number($(kind+'DurationMinutes').value)||0)/60;
       const estimate=B.estimate({materials:list,unit:list[0].unit,printerId:$(kind==='job'?'jobPrinter':'planPrinter').value,durationHours:h,advanced:d});
-      if(estimate.cost!=null)text+=' · '+money(estimate.cost)+' gesamt · '+money(estimate.cost/d.pieces)+' je Stück';
+      if(estimate.cost!=null)text+=' · '+money(estimate.cost)+' gesamt · '+money(estimate.cost/d.pieces)+' je Auftragsstück';
     }
     if(kind==='job'&&!$('jobEditHint').hidden){
       const id=$('jobEditor').dataset.advancedPrintId,group=id?B.state().jobs.filter(j=>(j.printId||j.id)===id):[];
-      if(group.length){const total=C.groupSummary(group).cost;if(total!=null)text+=' · '+money((total-(group[0].advanced?.postCost||0)+d.postCost)/d.pieces)+' je Stück'}
+      if(group.length){const total=C.groupSummary(group).cost;if(total!=null)text+=' · '+money((total-(group[0].advanced?.postCost||0)+d.postCost)/d.pieces)+' je Auftragsstück'}
     }
     target.textContent=text;
   }
@@ -99,7 +99,7 @@
       const s=C.groupSummary(group),d=s.details,baseline=s.baseline;
       if(!group[0].advanced&&!baseline)return;
       const details=document.createElement('details');details.className='adv-card-detail';
-      let body='<p>'+fmt(d.pieces,0)+' Stück · '+money(s.perPiece)+' je Stück · Nacharbeit '+fmt(d.postMinutes)+' min ('+money(d.postCost)+')</p>';
+      let body='<p>'+fmt(d.pieces,0)+' Stück · '+money(s.perPiece)+' je Auftragsstück · Nacharbeit '+fmt(d.postMinutes)+' min ('+money(d.postCost)+')</p>';
       if(baseline){
         const diff=(a,b,u)=>signed(C.delta(a,b),u);
         body+='<div class="adv-comparison"><strong>Soll / Ist</strong><div>Dauer · '+duration(baseline.durationHours)+' / '+duration(s.durationHours)+' · '+diff(s.durationHours*60,baseline.durationHours*60,'min')+'</div>';
@@ -119,15 +119,15 @@
     const counts=new Map(),measurements=[],comparisons=[];let failed=0,pieces=0,cost=0,known=0;
     for(const group of groups.values()){
       const first=group[0],s=C.groupSummary(group),d=s.details;
-      if(first.result==='failed'){failed++;for(const c of d.causes)counts.set(c,(counts.get(c)||0)+1)}
+      if(first.result==='failed'||first.result==='partial'){failed++;for(const c of d.causes)counts.set(c,(counts.get(c)||0)+1)}
       if(first.advanced){pieces+=d.pieces;if(s.cost!=null){cost+=s.cost;known++}}
       for(const m of d.measurements)measurements.push({...C.measurement(m),print:first.name});
       if(s.baseline)comparisons.push({name:first.name,s});
     }
     const causes=[...counts].sort((a,b)=>b[1]-a[1]);
-    target.innerHTML='<summary>Planvergleich und Qualität · gesamter Verlauf</summary><div class="adv-stat-body"><div class="adv-stat-tiles"><div><b>'+comparisons.length+'</b>Planvergleiche</div><div><b>'+failed+'</b>Fehlversuche</div><div><b>'+measurements.length+'</b>Maßprüfungen</div></div>'+
+    target.innerHTML='<summary>Planvergleich und Qualität · gesamter Verlauf</summary><div class="adv-stat-body"><div class="adv-stat-tiles"><div><b>'+comparisons.length+'</b>Planvergleiche</div><div><b>'+failed+'</b>Nicht vollständig gedruckt</div><div><b>'+measurements.length+'</b>Maßprüfungen</div></div>'+
       '<h4>Fehlerursachen</h4>'+(causes.length?'<ul>'+causes.map(([k,n])=>'<li>'+esc(C.causes[k])+' <b>'+n+'</b></li>').join('')+'</ul>':'<p>Keine Fehlerursachen erfasst.</p>')+
-      '<h4>Stückkosten</h4><p>'+(known&&pieces?money(cost/pieces)+' je Stück über erfasste Aufträge':'Noch keine vollständigen Stückkosten vorhanden.')+'</p>'+
+      '<h4>Stückkosten</h4><p>'+(known&&pieces?money(cost/pieces)+' je Auftragsstück über erfasste Aufträge':'Noch keine vollständigen Stückkosten vorhanden.')+'</p>'+
       '<h4>Maßprüfungen</h4>'+(measurements.length?'<ul>'+measurements.map(m=>'<li>'+esc(m.print)+' · '+esc(m.name)+' · '+signed(m.deviation,'mm')+' · '+(m.within?'im Bereich':'außerhalb')+'</li>').join('')+'</ul>':'<p>Keine Maße erfasst.</p>')+
       '<h4>Planvergleich</h4>'+(comparisons.length?'<ul>'+comparisons.map(({name,s})=>'<li>'+esc(name)+' · Dauer '+signed(C.delta(s.durationHours*60,s.baseline.durationHours*60),'min')+' · Kosten '+signed(C.delta(s.cost,s.baseline.cost),'€')+'</li>').join('')+'</ul>':'<p>Beim Übernehmen eines geplanten Drucks erscheint hier der Vergleich.</p>')+'</div>';
   }

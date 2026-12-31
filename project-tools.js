@@ -28,6 +28,7 @@ window.createProjectTools = function (ctx) {
       const g = groups.get(id); g.entries.push(j);
       g.hours = Math.max(g.hours, number(j.durationHours));
       if (!g.projectId && j.projectId) g.projectId = j.projectId;
+      if (j.result === 'partial' && g.result !== 'failed') g.result = 'partial';
       if (j.result === 'failed') g.result = 'failed';
     }
     return [...groups.values()];
@@ -89,8 +90,8 @@ window.createProjectTools = function (ctx) {
       (projectView==='archive' ? String(b.completedAt||'').localeCompare(String(a.completedAt||'')) : 0) ||
       String(a.name).localeCompare(String(b.name),'de')).map(p => {
       const completed = allPrints.filter(j => j.projectId === p.id), planned = plans.filter(j => j.projectId === p.id);
-      const success = completed.filter(j => j.result !== 'failed').length, failed = completed.length-success;
-      const totalCount = success + planned.length, percent = totalCount ? Math.round(success/totalCount*100) : 0;
+      const success = completed.filter(j => j.result !== 'failed' && j.result !== 'partial').length, failed = completed.filter(j => j.result === 'failed').length, partial = completed.filter(j => j.result === 'partial').length;
+      const totalCount = success + partial + planned.length, percent = totalCount ? Math.round(success/totalCount*100) : 0;
       const actual = completed.map(actualEstimate), estimates = planned.map(plannedEstimate);
       const sum = (rows, key) => rows.reduce((n,r) => n + number(r[key]),0);
       const actualCost = sum(actual,'total'), plannedCost = sum(estimates,'total');
@@ -111,7 +112,7 @@ window.createProjectTools = function (ctx) {
       const materialList = (map, title) => map.size ? '<h4>'+title+'</h4><div class="project-materials">'+[...map.values()].sort((a,b)=>a.label.localeCompare(b.label,'de')).map(v =>
         '<div><span>'+esc(v.label)+'</span><strong>'+amount(v.quantity,v.unit)+'</strong></div>').join('')+'</div>' : '';
       const records = [
-        ...completed.map((j,i)=>({ id:j.id, name:j.name, date:j.date, state:j.result==='failed'?'Fehlgeschlagen':'Fertig',
+        ...completed.map((j,i)=>({ id:j.id, name:j.name, date:j.date, state:j.result==='failed'?'Fehlgeschlagen':j.result==='partial'?'Teilweise gedruckt':'Fertig',
           kind:'print', cost:actual[i].total, incomplete:actual[i].incomplete })),
         ...planned.map((j,i)=>({ id:j.id, name:j.name || 'Geplanter Druck', date:j.date, state:'Geplant',
           kind:'plan', cost:estimates[i].total, incomplete:estimates[i].incomplete }))
@@ -126,7 +127,7 @@ window.createProjectTools = function (ctx) {
         (isCompleted(p)?'<div class="record-meta">Abgeschlossen am '+formatDate(p.completedAt)+'</div>':'')+
         (p.description?'<p class="record-notes">'+esc(p.description)+'</p>':'')+
         '<progress class="project-progress" max="100" value="'+percent+'" aria-label="Projektfortschritt">'+percent+' %</progress>'+
-        '<div class="record-meta">'+planned.length+' geplant · '+failed+' fehlgeschlagen</div>'+
+        '<div class="record-meta">'+planned.length+' geplant · '+partial+' teilweise gedruckt · '+failed+' fehlgeschlagen</div>'+
         '<div class="project-costs"><div><span>Erfasst</span><strong>'+money(finance.actualTotal)+'</strong></div><div><span>Geplant</span><strong>'+money(plannedCost+finance.planned)+'</strong></div><div><span>Gesamtprognose'+(incomplete?' · unvollständig':'')+'</span><strong>'+money(finance.forecast)+'</strong></div></div>'+
         (finance.limit===null?'':'<div class="project-budget '+(finance.remaining<0?'project-over-budget':'')+'"><strong>Budget '+money(finance.limit)+'</strong><span>'+
           (finance.remaining<0?money(-finance.remaining)+' über Budget':money(finance.remaining)+' nach Planung verfügbar')+'</span></div>')+
@@ -228,7 +229,7 @@ window.createProjectTools = function (ctx) {
   }
   function openAssign(p) {
     el('assignProjectId').value = p.id; el('projectAssignTitle').textContent = p.name;
-    const rows = [...prints().map(j=>({id:j.id,name:j.name,date:j.date,projectId:j.projectId,kind:'print',state:j.result==='failed'?'Fehlgeschlagen':'Fertig'})),
+    const rows = [...prints().map(j=>({id:j.id,name:j.name,date:j.date,projectId:j.projectId,kind:'print',state:j.result==='failed'?'Fehlgeschlagen':j.result==='partial'?'Teilweise gedruckt':'Fertig'})),
       ...getPlans().map(j=>({id:j.id,name:j.name,date:j.date,projectId:j.projectId,kind:'plan',state:'Geplant'}))]
       .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
     el('projectAssignList').innerHTML = rows.length ? '<p class="hint">Auswahl aus anderen Projekten wird diesem Projekt zugeordnet.</p>'+rows.map(r=>

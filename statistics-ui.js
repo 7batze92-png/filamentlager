@@ -59,7 +59,8 @@ window.createStatisticsUI = function (ctx) {
     const components={material:false,machine:false,electricity:false,post:false};
     jobs.forEach((j,i)=>{
       const unit=jobUnit(j), q=jobQuantity(j), key=printKey(j,i);
-      prints.set(key,(prints.get(key)||false)||j.result==='failed');
+      const previous=prints.get(key);
+      prints.set(key,previous==='failed'||j.result==='failed'?'failed':previous==='partial'||j.result==='partial'?'partial':'success');
       quantities.set(unit,(quantities.get(unit)||0)+q);
       const type=jobType(j), typeKey=type+'|'+unit, label=jobSpoolLabel(j);
       const spoolKey=(j.spoolId||label)+'|'+unit;
@@ -83,7 +84,7 @@ window.createStatisticsUI = function (ctx) {
       unallocated+=Math.max(0,cost-m-p-e-a);
     });
     return {types:[...types.values()],spools:[...spools.values()],quantities,prints,
-      failed:[...prints.values()].filter(Boolean).length,total,material,machine,electricity,post,unallocated,missingCost,inconsistent,components};
+      failed:[...prints.values()].filter(v=>v==='failed').length,partial:[...prints.values()].filter(v=>v==='partial').length,total,material,machine,electricity,post,unallocated,missingCost,inconsistent,components};
   }
   const units=['g','ml'];
   const empty=message=>'<div class="stats-empty">'+esc(message)+'</div>';
@@ -132,7 +133,7 @@ window.createStatisticsUI = function (ctx) {
     const kpi=(title,value,sub='')=>'<div class="stats-kpi"><span>'+title+'</span><strong>'+value+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
     el('statsKpis').innerHTML=kpi('Druckaufträge',n,'Mehrfarbdrucke zählen einmal')+
       kpi('Materialverbrauch',quantities)+kpi('Druckkosten',d.missingCost&&!d.total?'—':money(d.total),d.missingCost?'Unvollständige Angaben':'Material, Maschine und Strom')+
-      kpi('Fehldrucke',d.failed,n?percent(100*d.failed/n)+' der Drucke':'Noch keine Drucke');
+      kpi('Fehldrucke',d.failed,n?percent(100*d.failed/n)+' der Drucke · '+d.partial+' teilweise gedruckt':'Noch keine Drucke');
     el('statsCostBreakdown').innerHTML=costBreakdown(d);
     el('statsTopMaterials').innerHTML=materialRows(d.types,4);
     el('statsByType').innerHTML=materialRows(d.types);

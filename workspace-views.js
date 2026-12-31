@@ -14,7 +14,7 @@ window.WorkspaceViews = (() => {
       (b[1][0].date || '').localeCompare(a[1][0].date || '') ||
       (b[1][0].createdAt || '').localeCompare(a[1][0].createdAt || ''));
     return prints.map(([id, entries]) => {
-      const job = entries[0], failed = entries.some(j => j.result === 'failed');
+      const job = entries[0], failed = entries.some(j => j.result === 'failed'), partial = !failed && entries.some(j => j.result === 'partial');
       const materials = entries.map(j => '<div class="workspace-material">' +
         '<span>' + f.esc(f.jobSpoolLabel(j)) + '</span><b>' +
         f.amount(f.jobQuantity(j), f.jobUnit(j)) + '</b></div>').join('');
@@ -28,15 +28,18 @@ window.WorkspaceViews = (() => {
         '<div>Material · ' + f.money(Math.max(0, total - machine - electricity - (Number(job.advanced?.postCost)||0))) + '</div>' +
         '<div>Maschine · ' + f.money(machine) + '</div><div>Strom · ' + f.money(electricity) + '</div><div>Nacharbeit · '+f.money(Number(job.advanced?.postCost)||0)+'</div></details>' : '';
       const project = f.projectLabel(job.projectId);
-      return '<article class="record-card workspace-print-card" data-print-id="'+f.esc(id)+'" data-result="' + (failed ? 'failed' : 'success') + '">' +
+      return '<article class="record-card workspace-print-card" data-print-id="'+f.esc(id)+'" data-result="' + (failed ? 'failed' : partial ? 'partial' : 'success') + '">' +
         '<div class="workspace-card-heading"><h3>' + f.esc(job.name || 'Druckauftrag') + '</h3>' +
-        '<span class="workspace-status ' + (failed ? 'failed' : 'success') + '">' +
-        (failed ? 'Fehlgeschlagen' : 'Erfolgreich') + '</span></div>' +
+        '<span class="workspace-status ' + (failed ? 'failed' : partial ? 'partial' : 'success') + '">' +
+        (failed ? 'Fehlgeschlagen' : partial ? 'Teilweise gedruckt' : 'Vollständig gedruckt') + '</span></div>' +
         '<div class="record-meta">' + f.formatDate(job.date) +
         (job.printerLabel ? ' · ' + f.esc(job.printerLabel) : '') +
         (job.durationHours ? ' · ' + f.formatDuration(job.durationHours) : '') +
         (project ? ' · Projekt ' + f.esc(project) : '') +
         (job.source === 'gcode' ? ' · ELEGOO G-Code' : '') + '</div>' +
+        (job.outcome?.usable!=null?'<div class="record-meta">Nutzbar · '+Number(job.outcome.usable)+' voll · '+Number(job.outcome.conditional)+' bedingt · '+Number(job.outcome.unusable)+' unbrauchbar / nicht fertig</div>':'') +
+        (job.outcome?.usable>0&&knownCosts.length===entries.length?'<div class="record-meta">'+f.money(total/Number(job.outcome.usable))+' je voll brauchbarem Teil</div>':'') +
+        (job.outcome?.note?'<div class="record-meta">Nutzbarkeitsnotiz · '+f.esc(job.outcome.note)+'</div>':'') +
         ([1,2,3,4,5].includes(Number(job.quality?.rating)) ? '<div class="record-meta">Qualität · ' + Number(job.quality.rating) + ' / 5</div>' : '') +
         (job.modelRef?.name?'<div class="record-meta">Modell · '+f.esc(job.modelRef.name)+'</div>':'') +
         '<div class="workspace-materials">' + materials + '</div>' +
@@ -45,7 +48,7 @@ window.WorkspaceViews = (() => {
           (job.notes ? '<small>' + f.esc(job.notes) + '</small>' : '') +
           (job.photos?.length ? '<small>' + job.photos.length + ' Foto(s)</small>' : '') + '</div>' : '') +
         '<div class="workspace-print-footer"><strong>' + cost + '</strong>' +
-        '<div class="workshop-actions"><button type="button" class="small-btn" data-workshop-print="' + f.esc(id) + '">Notizen / Fotos</button>' +
+        '<div class="workshop-actions"><button type="button" class="small-btn" data-outcome-print="'+f.esc(id)+'">Nutzbarkeit</button><button type="button" class="small-btn" data-workshop-print="' + f.esc(id) + '">Notizen / Fotos</button>' +
         '<button type="button" class="small-btn" data-quality-print="' + f.esc(id) + '">Qualität bewerten</button>' +
         '<button type="button" class="small-btn" data-check-print="' + f.esc(id) + '">Checkliste</button>' +
         '<button type="button" class="small-btn" data-repeat-job="' + f.esc(id) + '">Wiederholen</button>' +
@@ -150,7 +153,7 @@ window.WorkspaceViews = (() => {
     if (options.results) {
       status = document.createElement('select');
       status.setAttribute('aria-label', 'Druckergebnis filtern');
-      for (const [value, text] of [['', 'Alle Ergebnisse'], ['success', 'Erfolgreich'], ['failed', 'Fehlgeschlagen']]) {
+      for (const [value, text] of [['', 'Alle Ergebnisse'], ['success', 'Vollständig gedruckt'], ['partial', 'Teilweise gedruckt'], ['failed', 'Fehlgeschlagen']]) {
         status.add(new Option(text, value));
       }
       tools.append(status);

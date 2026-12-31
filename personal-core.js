@@ -35,14 +35,14 @@
       const spool=spools.find(s=>s.id===job.spoolId);
       const label=spool?[spool.brand,spool.type].filter(Boolean).join(' · '):(job.spoolLabel||'Unbekanntes Material');
       const unit=job.unit==='ml'?'ml':'g',key=label+'|'+unit;
-      if(!groups.has(key))groups.set(key,{label,unit,prints:new Set(),failed:new Set(),quantity:0,cost:0,costKnown:false,knownQuantity:0});
+      if(!groups.has(key))groups.set(key,{label,unit,prints:new Set(),failed:new Set(),partial:new Set(),quantity:0,cost:0,costKnown:false,knownQuantity:0});
       const g=groups.get(key),id=job.printId||job.id;if(!id)continue;
-      g.prints.add(id);if(job.result==='failed')g.failed.add(id);
+      g.prints.add(id);if(job.result==='failed')g.failed.add(id);if(job.result==='partial')g.partial.add(id);
       g.quantity+=Math.max(0,Number(job.quantity??job.grams)||0);
       const cost=job.materialCost??(job.cost!=null?Math.max(0,Number(job.cost)-(Number(job.machineCost)||0)-(Number(job.electricityCost)||0)):null);
       if(cost!=null&&Number.isFinite(Number(cost))){g.cost+=Number(cost);g.costKnown=true;g.knownQuantity+=Math.max(0,Number(job.quantity??job.grams)||0)}
     }
-    return [...groups.values()].map(g=>({...g,prints:g.prints.size,failed:g.failed.size,success:g.prints.size-g.failed.size}));
+    return [...groups.values()].map(g=>({...g,prints:g.prints.size,failed:g.failed.size,partial:g.partial.size,success:g.prints.size-g.failed.size-g.partial.size}));
   }
   return {copy,equal,diff,reverse,comparison};
 });

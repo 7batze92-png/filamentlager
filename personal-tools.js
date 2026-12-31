@@ -119,7 +119,7 @@
     const list=el('div',{class:'personal-stack'});
     if(!rows.length)list.append(el('p',{text:'Noch keine erfassten Drucke für einen Vergleich.'}));
     for(const r of rows)list.append(el('article',{class:'personal-line personal-comparison'},el('strong',{text:r.label}),
-      el('span',{text:r.success+' erfolgreich · '+r.failed+' fehlgeschlagen · '+r.prints+' Drucke · '+Math.round(100*r.success/r.prints)+' % erfolgreich'}),
+      el('span',{text:r.success+' vollständig · '+r.partial+' teilweise · '+r.failed+' fehlgeschlagen · '+r.prints+' Drucke'}),
       el('small',{text:num(r.quantity)+' '+r.unit+' verbraucht'+(r.costKnown?' · '+euro(r.cost)+' Materialkosten'+(r.knownQuantity<r.quantity?' (teilweise)':''):' · keine Materialkosten gespeichert')}),
       r.knownQuantity>0?el('small',{text:'Erfasster Materialpreis je '+(r.unit==='g'?'kg':'Liter')+' · '+euro(r.cost/r.knownQuantity*1000)}):null));
     modal('Materialvergleich','Aus erfassten Drucken, getrennt nach Hersteller, Typ und Einheit. Kleine Stichproben sind nur begrenzt aussagekräftig.',list);

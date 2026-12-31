@@ -46,7 +46,7 @@
     const map=new Map();
     for(const j of jobs){const id=j.printId||j.id;if(!id)continue;
       if(!map.has(id))map.set(id,{id,name:j.name||'Druckauftrag',date:j.date||'',printer:j.printerLabel||'',result:j.result,quality:j.quality||null});
-      const row=map.get(id);if(j.result==='failed')row.result='failed';if(j.quality)row.quality=j.quality;
+      const row=map.get(id);if(j.result==='partial'&&row.result!=='failed')row.result='partial';if(j.result==='failed')row.result='failed';if(j.quality)row.quality=j.quality;
     }
     return [...map.values()].sort((a,b)=>b.date.localeCompare(a.date));
   }

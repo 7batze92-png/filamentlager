@@ -18,7 +18,7 @@ window.FilamentProjectReport = (() => {
       const first = g.entries[0] || {};
       const materials = g.entries.map(j => line(jobSpoolLabel(j), amount(jobQuantity(j), jobUnit(j)))).join('');
       return '<section class="report-entry"><h3>' + esc(g.name) + '</h3><p>' + esc(formatDate(g.date)) +
-        ' · ' + (g.result === 'failed' ? 'Fehlgeschlagen' : 'Erfasst') + ' · ' + esc(formatDuration(g.hours)) +
+        ' · ' + (g.result === 'failed' ? 'Fehlgeschlagen' : g.result === 'partial' ? 'Teilweise gedruckt' : 'Erfasst') + ' · ' + esc(formatDuration(g.hours)) +
         (first.printerLabel ? ' · ' + esc(first.printerLabel) : '') + '</p>' + materials +
         line('Druckkosten', money(actual[i].total) + (actual[i].incomplete ? ' · unvollständig' : '')) +
         (first.notes ? '<p><b>Notizen</b><br>' + esc(first.notes).replace(/\n/g, '<br>') + '</p>' : '') +

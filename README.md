@@ -287,3 +287,12 @@ und Dauer werden aus STL und 3MF nicht automatisch berechnet.
 Die Dateiauswahl für Modelle zeigt auf Mobilgeräten alle Dateien an, damit
 unbekannte 3MF-Dateitypen im Dateiauswahldialog auswählbar bleiben. Alternativ
 kann der Modell- oder Dateiname direkt eingegeben werden.
+
+### Druckverlauf und Nutzbarkeit
+
+Bei erfassten Drucken lassen sich Druckverlauf und Nutzbarkeit unabhängig
+bewerten. Unter „Nutzbarkeit der Bauteile“ können bei mehreren Teilen die
+Anzahlen voll und bedingt brauchbarer Teile eingetragen werden. Die übrigen
+Stücke gelten als unbrauchbar oder nicht fertig. Die Bewertung ist optional und
+kann später über „Nutzbarkeit“ ergänzt werden. Die Statistik zählt nur bewertete
+Teile. Änderungen an abgeschlossenen Aufträgen buchen keinen Bestand um.

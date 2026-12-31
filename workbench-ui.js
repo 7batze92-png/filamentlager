@@ -188,7 +188,7 @@ window.FilamentWorkbench = (() => {
     for(const [id,{job,profile}] of comparisonPrints().filter(([id])=>comparison.has(id))) {
       const card=node('article',null,'record-card');
       card.append(node('h3',job.name||'Druckauftrag'),
-        node('p',[job.date,job.result==='failed'?'Fehlgeschlagen':'Erfasst',profile.name,profile.materialType].filter(Boolean).join(' · '),'record-meta'));
+        node('p',[job.date,job.result==='failed'?'Fehlgeschlagen':job.result==='partial'?'Teilweise gedruckt':'Erfasst',profile.name,profile.materialType].filter(Boolean).join(' · '),'record-meta'));
       for(const [key,label] of core.fields[profile.kind]) {
         const row=node('div',null,'profile-compare-value');
         row.append(node('span',label),node('strong',profile.values?.[key]==null?'—':number(profile.values[key])));

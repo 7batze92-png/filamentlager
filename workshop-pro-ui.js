@@ -16,13 +16,13 @@
       g.limit=Math.max(g.limit,Number(app.isResin(s)?(s.unit==='ml'?settings.thresholdResinMl:settings.thresholdResinG):settings.thresholdFilament)||0);
       products.set(key,g);
     }
-    for(const j of jobs){const key=j.printId||j.id;if(key)prints.set(key,prints.get(key)||j.result==='failed')}
+    for(const j of jobs){const key=j.printId||j.id;if(key)prints.set(key,prints.get(key)||j.result==='failed'||j.result==='partial')}
     const opened=spools.filter(s=>window.FilamentRollStock.state(s)==='opened').length;
     const low=[...products.values()].filter(p=>p.stock<=p.limit).length;
     const failed=[...prints.values()].filter(Boolean).length;
     const values=[[opened,spools.length,'offen','Angebrochene Rollen und Gebinde'],
       [low,products.size,'niedrig','Materialarten am Mindestbestand'],
-      [prints.size-failed,prints.size,'Erfolg','Erfolgreiche Drucke laut Verlauf']];
+      [prints.size-failed,prints.size,'fertig','Vollständig gedruckte Aufträge laut Verlauf']];
     document.querySelectorAll('#dashOverview .dashboard-kpi').forEach((card,i)=>{
       if(!values[i])return;
       const [n,total,caption,description]=values[i],icon=card.querySelector('.kpi-icon');if(!icon)return;
